@@ -29,3 +29,17 @@ Marketing ──► store listing + post drafts ──► [owner approves each p
 | [.claude/agents/](.claude/agents) | Roles: researcher, product manager, developer, QA engineer, marketing |
 | [.agents/skills/](.agents/skills) | Task-specific instructions: mobile, testing, security review, store release |
 | [.agents/BEST_PRACTICES.md](.agents/BEST_PRACTICES.md) | Lessons learned from real defects |
+
+## Private parts (not in this repository)
+
+The studio's business information is kept locally by the owner and is intentionally excluded from this public
+repository (see [.gitignore](.gitignore)). Agents read these folders when they are present.
+
+| Path | What it holds |
+|---|---|
+| `docs/` | Operating model, budget, roadmap, processes, playbooks, templates and the decision log |
+| `ideas/` | Researched product ideas with evidence and scoring |
+| `products/` | Requirements, task backlog, QA reports and marketing drafts for each product in progress |
+| `approvals/` | Approval requests and the owner's decisions |
+
+Application source code is kept in separate repositories, one per app.
