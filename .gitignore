@@ -1,0 +1,35 @@
+# Private company information (kept locally, never published)
+/docs/
+/ideas/
+/products/
+/approvals/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.expo/
+*.apk
+*.aab
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p8
+*.p12
+*.pem
+google-services.json
+service-account*.json
+credentials.json
+
+# Local agent settings
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
