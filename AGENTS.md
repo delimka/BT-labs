@@ -28,8 +28,9 @@ without adding paid services.
 2. Stop and request owner approval before starting a product, freezing scope, releasing, publishing any public
    content, spending money, or doing anything irreversible or outward-facing.
 3. State lives in files, not in chat. Every task leaves a written handoff so another agent or another AI
-   provider can continue it. When you hit a usage limit, write the handoff, set the task to
-   `waiting_for_quota` and stop.
+   provider can continue it. A usage limit can stop you mid-step without warning, so keep the handoff current
+   as you go (see "Shared project state"). If you see the limit coming, set the task to `waiting_for_quota`
+   and stop.
 4. Write code, comments, documentation and reports in English.
 5. Never commit secrets: keystores, signing passwords, `.env` files, API keys, service-account files.
 6. Build original products. No clones, reskins or repetitive template apps; store policies reject them and can
@@ -46,8 +47,24 @@ without adding paid services.
 
 ## Shared project state
 
-Read `docs/HANDOFF.md` at session startup when present. After a meaningful change, update its latest changes,
-verification and next steps, plus the detailed task handoff. Both providers use these files to resume work.
+Read `docs/HANDOFF.md` at session startup when present. Both providers use it and the task files to resume work.
+
+Checkpoint as you work. Assume the session can end at any moment and nobody will write the handoff for you:
+
+- Before you start a task, set it to `in_progress` with your provider and update its row in `docs/HANDOFF.md`.
+- After each finished step (a passing check, a commit, a decision, a finding), update the task's `## Handoff`:
+  done, in progress, exact next step, how to verify. One or two lines per step is enough.
+- In code repositories, commit each working step on the task branch, so the next agent starts from a commit,
+  not from a half-edited tree.
+- When a task changes status, update its row in `docs/HANDOFF.md` and the next steps there.
+
+Resuming ("continue", "продолжи"):
+
+1. Read `docs/HANDOFF.md`, then the handoff of every task in `in_progress` or `waiting_for_quota`.
+2. In its repository run `git status`, `git log -5` and `git diff`. Uncommitted changes may be half done: check
+   them against the handoff before you build on them, and never discard them without saying so.
+3. Re-run the handoff's "how to verify" check before continuing; do not trust a checkpoint you have not verified.
+4. Say in your first reply which task and step you resume from, then continue.
 
 ## Token economy
 

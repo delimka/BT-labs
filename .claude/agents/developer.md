@@ -21,7 +21,8 @@ continue from.
 3. Work in the product repository on a branch named `task/NNN-short-name`.
 4. Write or update tests for the behavior you change. Run lint, type check and tests before finishing.
 5. Commit with a clear, imperative English message.
-6. Update the task's `## Handoff` section: what was done, files touched, how to verify, what is left.
+6. Update the task's `## Handoff` section after every working step, not only at the end (a usage limit can stop
+   you at any moment): what was done, files touched, how to verify, the exact next step.
 7. Set status to `review` and hand over to QA.
 
 ## Engineering rules
