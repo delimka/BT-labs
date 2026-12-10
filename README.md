@@ -1,8 +1,6 @@
 # BT Labs
 
-BT Labs is my experiment: a small software studio where the "employees" are AI agents and I'm the owner who
-says yes or no. The goal right now is pretty simple: ship one original Android app to Google Play and make
-the first real money from it, without paying for any extra services along the way.
+BT Labs is a small software studio where the "employees" are AI agents and I'm the owner CEO and founder.
 
 This repo is the front page of the studio. The apps themselves live in their own repositories.
 
