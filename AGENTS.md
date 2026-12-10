@@ -56,6 +56,10 @@ Usage limits are shared by every agent. Save tokens without lowering the bar for
 - Role files set the model: Opus for developer and CTO, Sonnet for the other roles. QA runs on Sonnet (a blind
   calibration on 2026-12-10 found every defect an Opus review had found, and more); use Opus for the final
   full review before a store release. Do not switch models in the middle of a session; it discards the prompt cache.
+- Codex does not read the role files' `model`/`effort`. When Codex works as a role, match the effort to the
+  task: `low` for mechanical edits (renames, formatting, moving text), `medium` by default (research,
+  documentation, QA, ordinary code), `high` for hard developer work (native builds, billing, concurrency).
+  Use `xhigh` only when the task file asks for it. Check the effort with `/model` at the start of a session.
 - Run at most two agents in parallel, and only on disjoint files or repositories. Parallelism saves time, not
   tokens.
 - Read what the task needs: named files and line ranges, `git diff`, the current handoff. Do not reread whole
