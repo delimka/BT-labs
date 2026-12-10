@@ -1,14 +1,18 @@
-# Private company information (kept locally, never published)
-/docs/
+# Private company information (kept locally, never published).
+# Public: docs/process (except public-writing.md), docs/templates, docs/playbooks, docs/tech.
+/docs/*
+!/docs/process/
+!/docs/templates/
+!/docs/playbooks/
+!/docs/tech/
+/docs/process/public-writing.md
 /ideas/
 /products/
 /approvals/
 
-# Private agent system: rules, roles, skills, lessons and owner instructions (kept locally only)
-/.agents/
-/.claude/agents/
-/AGENTS.md
-/CLAUDE.md
+# Python caches embed local paths
+__pycache__/
+*.pyc
 
 # Dependencies and build output
 node_modules/
@@ -39,4 +43,3 @@ credentials.json
 Thumbs.db
 .vscode/
 .idea/
-/run-task.ps1

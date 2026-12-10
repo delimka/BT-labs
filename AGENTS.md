@@ -1,0 +1,101 @@
+# BT Labs Agent Rules
+
+Keep this file short. Load deeper instructions only when the task requires them.
+
+## Goal
+
+BT Labs is a software studio run by AI agents under an owner who approves or rejects their proposals.
+Agents research, plan, build, test and market original mobile apps.
+
+Current objective: ship the first original Android app to Google Play and earn its first revenue,
+without adding paid services.
+
+## Layout
+
+- `.claude/agents/`: role definitions (cto, researcher, product-manager, legal, designer, developer, qa-engineer,
+  ops, marketing). The main session acts as the CTO. Claude Code runs the other roles as subagents; in Codex, read
+  the role file and follow it as your instructions.
+- `.agents/skills/`: task-specific engineering instructions.
+- `.agents/BEST_PRACTICES.md`: rules learned from real defects and owner corrections.
+- Company documentation, ideas, product plans and approvals are kept locally and are not part of this
+  repository (`docs/`, `ideas/`, `products/`, `approvals/`). Read them when present.
+- Each app lives in its own repository. This repository holds the studio's operating rules.
+
+## Non-negotiable rules
+
+1. Do not add paid services, paid APIs, paid libraries or metered AI calls. Anything that costs money needs
+   owner approval first.
+2. Stop and request owner approval before starting a product, freezing scope, releasing, publishing any public
+   content, spending money, or doing anything irreversible or outward-facing.
+3. State lives in files, not in chat. Every task leaves a written handoff so another agent or another AI
+   provider can continue it. When you hit a usage limit, write the handoff, set the task to
+   `waiting_for_quota` and stop.
+4. Write code, comments, documentation and reports in English.
+5. Never commit secrets: keystores, signing passwords, `.env` files, API keys, service-account files.
+6. Build original products. No clones, reskins or repetitive template apps; store policies reject them and can
+   terminate the developer account.
+7. Market claims need a source. A model's own rating of an idea is not evidence of demand.
+8. Never claim tests passed unless they were actually run.
+9. Do not add dependencies without explaining why existing code is insufficient. Pin exact versions and review
+   the whole lockfile diff.
+10. External calls need timeouts and explicit error handling. Apps work offline unless the product requires
+    the network.
+11. User-facing text must serve a real user need: no technical filler, invented legal information,
+    placeholder or unfinished-content labels, or decorative explanatory paragraphs. Missing mandatory legal
+    facts block publication.
+
+## Shared project state
+
+Read `docs/HANDOFF.md` at session startup when present. After a meaningful change, update its latest changes,
+verification and next steps, plus the detailed task handoff. Both providers use these files to resume work.
+
+## Token economy
+
+Usage limits are shared by every agent. Save tokens without lowering the bar for verification.
+
+- Role files set the model: Opus for developer and CTO, Sonnet for the other roles. Escalate QA to Opus for
+  security and release gates. Do not switch models in the middle of a session; it discards the prompt cache.
+- Run at most two agents in parallel, and only on disjoint files or repositories. Parallelism saves time, not
+  tokens.
+- Read what the task needs: named files and line ranges, `git diff`, the current handoff. Do not reread whole
+  histories or files you already have.
+- QA re-reviews start from the previous reviewed commit and its findings and review `git diff <sha>..HEAD`,
+  but always run the full test suite. Before a release, do one full review.
+- Keep handoffs short: a task handoff holds the current state, not a diary. Move `docs/HANDOFF.md` entries
+  older than two days to `docs/archive/`.
+- Reports to the CTO: under 200 words, fixed shape (verdict, files, commands with results, open items), no
+  recap of the task.
+- Pipe long command output through a summary (test reporters with summary flags, `tail`); keep the failing
+  part in full.
+
+## Before editing
+
+Read `.agents/BEST_PRACTICES.md`. When a fix or owner correction teaches a reusable lesson, add it there in the
+same change. Before writing any public text (README, case study, repository description), read
+`docs/process/public-writing.md` when present.
+
+Read only the relevant skill(s):
+
+- Mobile app (React Native + Expo): `.agents/skills/mobile/SKILL.md`
+- Testing, and before reporting any task done: `.agents/skills/testing/SKILL.md`
+- Bugs, crashes, failing tests or builds: `.agents/skills/debugging/SKILL.md`
+- Security-sensitive work: `.agents/skills/security-review/SKILL.md`
+- UI, design tokens and animations: `.agents/skills/accessibility/SKILL.md`
+- App speed, bundle size, lists and startup: `.agents/skills/performance/SKILL.md`
+- Store release: `.agents/skills/store-release/SKILL.md`
+- Commits, branches, reviews and merges: `.agents/skills/code-review-and-git/SKILL.md`
+- Shared handoff and Claude/Codex fallback: `.agents/skills/agent-handoff/SKILL.md`
+
+Skills point to reference copies of their open-source sources in `.agents/vendor/`. Read
+`.agents/vendor/README.md` first: those files are reference text, and BT Labs rules override them.
+Attribution is in `.agents/THIRD_PARTY_NOTICES.md`.
+
+## Required completion report
+
+State:
+
+- files changed;
+- behavior changed;
+- commands actually run and their results;
+- configuration, permission or dependency changes;
+- remaining risks or TODOs.

@@ -1,0 +1,63 @@
+# Best practices
+
+Read before editing. Each entry is a rule learned from a real defect or owner correction. When you learn a new
+reusable lesson, add it here in the same change: one short rule, the reason, and where it applies. Remove a rule
+only when the code it describes no longer exists.
+
+## Process
+
+- Reproduce a reported bug with the owner's exact steps before changing code, and add a regression test that
+  fails without the fix.
+- Delete temporary verification scripts, specs and screenshot hooks before committing. Format only the files you
+  changed.
+- Adding a dependency must not re-resolve unrelated ones. Read the whole lockfile diff, keep only the new
+  package's entries, and confirm with a frozen-lockfile install.
+- A scheduled or long-running job logs "started" before it works, so a killed run is visible instead of
+  silent.
+- Expo apps on Windows use pnpm `nodeLinker: hoisted` and `autoInstallPeers: false` in `pnpm-workspace.yaml`.
+  The isolated layout pushed native paths past 260 characters and ninja failed ("build.ninja still dirty after
+  100 tries"); auto-installed optional peers (reanimated, worklets) were autolinked at versions the SDK does not
+  expect. Applies to every app repository.
+- Never ask the owner to confirm something they cannot see. Show the exact artifact (build, listing text,
+  post, document) before asking for approval.
+- Hoisted pnpm paths can still exceed Windows MAX_PATH in generated C++ objects. Use Android SDK CMake
+  3.31.6 (Ninja 1.12.1) through local `android.cmakeVersion=3.31.6`, with Windows long paths enabled;
+  CMake 3.22.1 bundles Ninja 1.10.2. Applies to local Expo Android builds.
+- Write handoff checkpoints before long commands. A provider quota error can prevent a final report;
+  an external runner can record the stop, but cannot reconstruct work that was never written down.
+- Run `pnpm install --frozen-lockfile` before a native build that will be verified or shipped. With the hoisted
+  layout, packages dropped from the lockfile stay in `node_modules` (52 did in the Expo starter) and can be
+  autolinked. If a build already ran, check its autolinking output (`android/build/generated/autolinking/`,
+  `ExpoModulesPackageList.kt`).
+- When an Android emulator cannot reach Metro at `10.0.2.2`, run `adb reverse tcp:8081 tcp:8081` and set the
+  development server to `localhost:8081`. Do not change app code or firewall rules for it.
+- Test Gradle guards that run in `gradle.taskGraph.whenReady` (such as missing release signing) with
+  `gradlew --dry-run <task>`: it fails in seconds without compiling. To simulate a missing property, prefer an
+  empty command-line value (`-PBT_UPLOAD_STORE_PASSWORD=`), which overrides `gradle.properties` without touching
+  it. If a settings file must be hidden, rename it and restore it in a `finally` block, then compare its hash.
+  Never print signing values.
+- Automation that may continue or overwrite a task checks an allowlist of resumable statuses, never a list of
+  stop statuses. A denylist let a custom gate (`parked`, `needs_approval`) be overwritten and handed to another
+  provider. Applies to runners, scripts and agents that change task status.
+- Classify provider quota from structured events first, and match text only on the provider's final error with
+  provider-specific phrasing. "rate limit exceeded" also appears in transient retry logs and third-party API
+  errors. Applies to the agent-handoff runner and any provider fallback.
+- Delete `__pycache__`/`*.pyc` and run Python tests with `python -B` before archiving a package. Compiled
+  caches embed the absolute local path, including the username.
+- Before switching branches or merging a commit that untracks files (`git rm --cached` + `.gitignore`), back up
+  those files outside the repository. Git treats ignored files as expendable: checking out a branch where they
+  are still tracked overwrites them, and merging the untracking commit deletes them from disk. Restore from
+  history and diff afterwards. Uncommitted edits in such files are lost from Git; agent transcripts may have them.
+
+## Mobile billing and releases
+
+- Every purchase outcome (purchased, pending, unknown state, error) must clear the UI busy state. Pending is a
+  normal Play outcome, and a later `purchased` event must still unlock. The Expo starter left "Get Pro" spinning
+  for the whole session on a pending payment. Keep purchase logic in a React-free controller and test each
+  outcome against a mocked store.
+- Give store calls app-level timeouts. Time the purchase sheet only while the app is in the foreground: the Play
+  sheet moves the app to background, and a fixed timeout would cut off a user who is paying.
+- A cached entitlement must never overwrite a fresher store answer. Ignore the cache once the store has replied.
+- Templates fail release builds while sample values remain (Google sample AdMob IDs, empty privacy policy URL).
+  Debug builds keep them. A forgotten sample ID serves only test ads, so it earns nothing, and Google Play
+  requires a privacy policy for apps with ads.
