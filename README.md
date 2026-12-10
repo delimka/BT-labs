@@ -1,6 +1,6 @@
 # BT Labs
 
-BT Labs is my experiment: a small software studio where the "employees" are AI agents and I'm the owner CEO and founder.
+BT Labs is a small software studio where the "employees" are AI agents and I'm the owner CEO and founder.
 
 This repo is the studio's rulebook. The apps themselves live in their own repositories.
 
