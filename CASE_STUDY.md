@@ -36,7 +36,7 @@ an emulator. Consent form first, then a real `Test Ad` banner, a note that survi
 purchase buttons failing politely because the emulator has no Play Store.
 
 That night I asked for the handoff to happen by itself next time. That became
-[agent-handoff](https://github.com/delimka/agent-handoff).
+[agent-handoff](https://github.com/delimka/BT-agent-handoff).
 
 ## Day 2: QA says no
 
@@ -85,7 +85,7 @@ statuses that mean "go", with a test for exactly that.
 
 - The template: [bt-expo-starter](https://github.com/delimka/bt-expo-starter). Its git history is the
   agents' actual commits.
-- The handoff runner: [agent-handoff](https://github.com/delimka/agent-handoff).
+- The handoff runner: [agent-handoff](https://github.com/delimka/BT-agent-handoff).
 - The rules, roles and skills that ran all this: this repo.
 
 No app in the store yet. That's next.

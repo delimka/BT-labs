@@ -54,7 +54,7 @@ The studio currently has skills for:
 - **Agent handoff**: a shared state document plus a small runner. When Claude Code hits its usage limit
   in the middle of a task, the runner hands the same task to Codex CLI (or the other way round), using the
   subscriptions I already have, no paid API keys. It's also its own repo:
-  [agent-handoff](https://github.com/delimka/agent-handoff).
+  [agent-handoff](https://github.com/delimka/BT-agent-handoff).
 
 I didn't write all of this from scratch. A researcher agent went through popular open-source skill
 collections (Expo's own, obra/superpowers, Google's android/skills, Callstack and a few more), checked
