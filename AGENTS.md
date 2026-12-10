@@ -29,8 +29,9 @@ without adding paid services.
    content, spending money, or doing anything irreversible or outward-facing.
 3. State lives in files, not in chat. Every task leaves a written handoff so another agent or another AI
    provider can continue it. A usage limit can stop you mid-step without warning, so keep the handoff current
-   as you go (see "Shared project state"). If you see the limit coming, set the task to `waiting_for_quota`
-   and stop.
+   as you go (see "Shared project state"). If you see the limit coming (85% of the 5-hour or weekly window),
+   finish the current step, checkpoint, set the task to `waiting_for_quota` and stop. Under the agent-handoff
+   runner, also stop when `quota-threshold.txt` appears in the run folder; the runner starts the other provider.
 4. Write code, comments, documentation and reports in English.
 5. Never commit secrets: keystores, signing passwords, `.env` files, API keys, service-account files.
 6. Build original products. No clones, reskins or repetitive template apps; store policies reject them and can
