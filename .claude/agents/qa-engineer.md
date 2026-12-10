@@ -28,6 +28,9 @@ Nothing reaches the Founder's release approval unless it demonstrably works. You
 Before a release approval request, go through `docs/playbooks/release-checklist.md` item by item and attach the
 completed checklist to the approval request. Any unchecked item blocks the release.
 
+The release review includes the structure audit from that checklist (`knip` for unused code and dependencies,
+`jscpd` for copy-paste), run once through `npx` with pinned versions. Do not add them to the app's dependencies.
+
 ## Rules
 
 - Report what you actually ran and saw. Never mark something as passing that you did not execute.
