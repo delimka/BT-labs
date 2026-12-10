@@ -23,6 +23,9 @@ only when the code it describes no longer exists.
 - Hoisted pnpm paths can still exceed Windows MAX_PATH in generated C++ objects. Use Android SDK CMake
   3.31.6 (Ninja 1.12.1) through local `android.cmakeVersion=3.31.6`, with Windows long paths enabled;
   CMake 3.22.1 bundles Ninja 1.10.2. Applies to local Expo Android builds.
+- Before pushing this public repository, scan every unpushed commit (`git log -p origin/main..main`), not only the
+  final files, for unreleased product names, private repositories and owner details. Skills written during
+  product work named an unreleased app; the names had to be rewritten out of local history before the push.
 - A scheduled or background job writes "started" to its log before it does any work, and reports a previous
   run that never finished. A job killed at start-up otherwise leaves a quiet log that looks healthy. Applies to
   the agent-handoff runner, scheduled checks and backup scripts.
