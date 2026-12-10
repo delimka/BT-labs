@@ -36,6 +36,11 @@ only when the code it describes no longer exists.
   empty command-line value (`-PBT_UPLOAD_STORE_PASSWORD=`), which overrides `gradle.properties` without touching
   it. If a settings file must be hidden, rename it and restore it in a `finally` block, then compare its hash.
   Never print signing values.
+- Gradle release guards hook the `package<Variant>`/`package<Variant>Bundle` tasks of release variants
+  (`androidComponents.onVariants`), not a task-name regex: a regex missed `signReleaseBundle` and
+  `packageReleaseUniversalApk`. Dry-run every release task from `:app:tasks --all`. Override flags compare the
+  value (`== 'true'`), never key presence. Config plugins replace their generated block between start and end
+  markers on every prebuild; skipping when the marker exists left stale values after a non-clean prebuild.
 - Automation that may continue or overwrite a task checks an allowlist of resumable statuses, never a list of
   stop statuses. A denylist let a custom gate (`parked`, `needs_approval`) be overwritten and handed to another
   provider. Applies to runners, scripts and agents that change task status.

@@ -53,8 +53,9 @@ verification and next steps, plus the detailed task handoff. Both providers use 
 
 Usage limits are shared by every agent. Save tokens without lowering the bar for verification.
 
-- Role files set the model: Opus for developer and CTO, Sonnet for the other roles. Escalate QA to Opus for
-  security and release gates. Do not switch models in the middle of a session; it discards the prompt cache.
+- Role files set the model: Opus for developer and CTO, Sonnet for the other roles. QA runs on Sonnet (a blind
+  calibration on 2026-12-10 found every defect an Opus review had found, and more); use Opus for the final
+  full review before a store release. Do not switch models in the middle of a session; it discards the prompt cache.
 - Run at most two agents in parallel, and only on disjoint files or repositories. Parallelism saves time, not
   tokens.
 - Read what the task needs: named files and line ranges, `git diff`, the current handoff. Do not reread whole
