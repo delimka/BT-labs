@@ -47,6 +47,10 @@ only when the code it describes no longer exists.
 - Classify provider quota from structured events first, and match text only on the provider's final error with
   provider-specific phrasing. "rate limit exceeded" also appears in transient retry logs and third-party API
   errors. Applies to the agent-handoff runner and any provider fallback.
+- Say who started a session when reporting a provider switch. A CTO report claimed "the Claude → Codex handoff
+  worked for real" when the owner had started Codex by hand; only the resume from handoff files was real. Call it
+  automatic fallback only when the agent-handoff runner (`claude -p`/`codex exec`) launched the next provider.
+  No provider takes over on its own: an interactive session runs only when someone starts it.
 - Delete `__pycache__`/`*.pyc` and run Python tests with `python -B` before archiving a package. Compiled
   caches embed the absolute local path, including the username.
 - Before switching branches or merging a commit that untracks files (`git rm --cached` + `.gitignore`), back up
