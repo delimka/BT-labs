@@ -4,9 +4,11 @@
 /products/
 /approvals/
 
-# Private agent roles and skills (kept locally; distribute only owner-approved packages)
-/.agents/skills/
+# Private agent system: rules, roles, skills, lessons and owner instructions (kept locally only)
+/.agents/
 /.claude/agents/
+/AGENTS.md
+/CLAUDE.md
 
 # Dependencies and build output
 node_modules/
@@ -37,3 +39,4 @@ credentials.json
 Thumbs.db
 .vscode/
 .idea/
+/run-task.ps1

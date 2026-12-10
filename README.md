@@ -4,7 +4,7 @@ BT Labs is my experiment: a small software studio where the "employees" are AI a
 says yes or no. The goal right now is pretty simple: ship one original Android app to Google Play and make
 the first real money from it, without paying for any extra services along the way.
 
-This repo is the studio's rulebook. The apps themselves live in their own repositories.
+This repo is the front page of the studio. The apps themselves live in their own repositories.
 
 ## How the studio works
 
@@ -56,11 +56,10 @@ The studio currently has skills for:
   in the middle of a task, the runner hands the same task to Codex CLI (or the other way round), using the
   subscriptions I already have, no paid API keys.
 
-Next to the skills there is [`.agents/BEST_PRACTICES.md`](.agents/BEST_PRACTICES.md): every time a real bug or
-one of my corrections teaches something reusable, it goes in there so the same mistake doesn't happen twice.
+There's also a lessons file: every time a real bug teaches something reusable, it goes in there so the
+same mistake doesn't happen twice.
 
-The role and skill files themselves are private now. I'm planning to package some of them as products,
-so they're kept out of the public repo. The early versions are still in this repo's history.
+The rules, roles, skills and lessons are private. That's where most of the work went, so they stay with me.
 
 ## What it has actually done so far
 
@@ -90,11 +89,5 @@ First app in the store: not yet. That's the next milestone.
 
 ## What's in this repo
 
-| Path | What it is |
-|---|---|
-| [AGENTS.md](AGENTS.md) | The rules every agent follows, whichever AI runs it |
-| [CLAUDE.md](CLAUDE.md) | Claude Code entry point |
-| [.agents/BEST_PRACTICES.md](.agents/BEST_PRACTICES.md) | Lessons learned from real defects |
-
-Kept locally and not published: role definitions, skills, company docs (budget, roadmap, processes,
-decision log), idea cards, product plans and my approvals. App source code lives in separate repos.
+Just this README for now. The agent rules, roles, skills, company docs, idea cards, product plans and my
+approvals are kept locally and not published. App source code lives in separate repos.
