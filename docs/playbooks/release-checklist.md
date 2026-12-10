@@ -18,6 +18,9 @@ QA completes this checklist and attaches it to the G3 release approval request. 
 - [ ] Unit tests and Maestro flows pass on the release build
 - [ ] Tested on at least one physical Android device and one small-screen emulator
 - [ ] No crash in a 15-minute exploratory session
+- [ ] Structure audit, read-only, without adding dependencies: `npx --yes knip@6.55.0 --no-progress` (unused files,
+      exports, dependencies) and `npx --yes jscpd@5.4.3 src --min-tokens 50 --reporters console` (copy-paste).
+      Each finding is fixed or recorded with a reason. Bump the pinned versions deliberately.
 
 ## Store listing
 

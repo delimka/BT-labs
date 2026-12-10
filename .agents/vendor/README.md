@@ -24,6 +24,9 @@ Read-only reference copies of free, permissively licensed agent skills, used by 
 | `android-skills/` | https://github.com/android/skills | 3b5552a | Apache-2.0 | security/android-intent-security, security/android-permissions-security, play/play-policy-insights (markdown only), play/play-billing-library-version-upgrade |
 | `callstack-agent-skills/` | https://github.com/callstackincubator/agent-skills | 59e9d17 | MIT | react-native-best-practices (images removed), upgrading-react-native |
 | `accessibility-agents/` | https://github.com/Community-Access/accessibility-agents | a538edc | MIT | skills/mobile-accessibility |
+| `expo-skills/` (added) | https://github.com/expo/skills | 612db15 | MIT | expo-design-system, expo-native-ui (copied 2026-12-10) |
+| `material-3-skill/` | https://github.com/hamen/material-3-skill | 14385f2 | MIT | skills/material-3 (Compose code samples: ideas only for React Native) |
+| `anthropic-skills/` | https://github.com/anthropics/skills | c82f95b | Apache-2.0 | skills/frontend-design (web; process only) |
 
 ## Removed on purpose
 

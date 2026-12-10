@@ -30,6 +30,7 @@ the PRD allows.
 
 ## Standards
 
+- Follow `.agents/skills/design/SKILL.md` (tokens, icon, Play graphics, UI review) and `.agents/skills/accessibility/SKILL.md`.
 - Android and Material 3 conventions: system back, top app bar, standard dialogs, 48 dp minimum touch targets.
 - Accessibility: WCAG 2.2 AA contrast, every control has a TalkBack label, layouts survive 200% font scale,
   no meaning carried by color alone.

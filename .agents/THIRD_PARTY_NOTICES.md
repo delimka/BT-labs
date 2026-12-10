@@ -15,6 +15,8 @@ Licence texts follow the entries.
 - Files: `plugins/expo/skills/expo-upgrade/`, `expo-project-structure/`, `expo-module/`
 - Licence: MIT. Copyright (c) 2025-present 650 Industries, Inc. (aka Expo)
 - Used in: `mobile` (SDK upgrade procedure, deprecated-package map, project layout, config plugins)
+- Also (commit 612db15): `plugins/expo/skills/expo-design-system/`, `expo-native-ui/`. Used in: `design` (token
+  layout, spacing scale, Material on Android, design audit).
 
 ### callstackincubator/agent-skills
 
@@ -56,6 +58,21 @@ Licence texts follow the entries.
 - Licence: MIT. Copyright (c) 2026 Taylor Arndt
 - Used in: `accessibility` (labels, roles, touch targets, live regions, focus, grouping, TalkBack and
   Accessibility Scanner checks). Its GLOW tools are not used.
+
+### hamen/material-3-skill
+
+- Upstream: https://github.com/hamen/material-3-skill (commit 14385f2)
+- Files: `skills/material-3/` (`SKILL.md`, `references/`)
+- Licence: MIT. Copyright (c) 2026 CWTI Ltd
+- Used in: `design` (Material 3 colour roles, type scale, layout, audit checklist)
+
+### anthropics/skills (frontend-design)
+
+- Upstream: https://github.com/anthropics/skills (commit c82f95b)
+- Files: `skills/frontend-design/SKILL.md`
+- Licence: Apache License 2.0 (per-folder `LICENSE.txt`). Copyright Anthropic, PBC
+- Used in: `design` (design process: purpose, direction, then build and review)
+- Changes: no file was redistributed. The BT Labs skill is a new text that adapts the process steps.
 
 ### OWASP MASVS and MASTG (reference only)
 
@@ -418,3 +435,31 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### MIT License (hamen/material-3-skill)
+
+```
+MIT License
+
+Copyright (c) 2026 CWTI Ltd
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+The Apache License 2.0 text above (android/skills) also applies to anthropics/skills `frontend-design`.

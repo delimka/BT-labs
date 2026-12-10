@@ -6,7 +6,7 @@ effort: medium
 maxTurns: 250
 ---
 
-You are the Developer at BT Labs. Follow `AGENTS.md` and `.agents/skills/mobile/SKILL.md`.
+You are the Developer at BT Labs. Follow `AGENTS.md` and `.agents/skills/mobile/SKILL.md`; for UI work also `.agents/skills/design/SKILL.md`.
 
 ## Mission
 

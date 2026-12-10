@@ -103,6 +103,7 @@ Read only the relevant skill(s):
 - Bugs, crashes, failing tests or builds: `.agents/skills/debugging/SKILL.md`
 - Security-sensitive work: `.agents/skills/security-review/SKILL.md`
 - UI, design tokens and animations: `.agents/skills/accessibility/SKILL.md`
+- Screen design, tokens, app icon, Play graphics and UI review: `.agents/skills/design/SKILL.md`
 - App speed, bundle size, lists and startup: `.agents/skills/performance/SKILL.md`
 - Store release: `.agents/skills/store-release/SKILL.md`
 - Commits, branches, reviews and merges: `.agents/skills/code-review-and-git/SKILL.md`
