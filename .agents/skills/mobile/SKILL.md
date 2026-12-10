@@ -64,6 +64,20 @@ Follow the existing layout of the app. The starter groups code by feature under 
 Do not restructure an existing app to match this list. See
 `.agents/vendor/expo-skills/plugins/expo/skills/expo-project-structure/SKILL.md` for the full rationale.
 
+### One owner for every piece of code
+
+- Code belongs to the feature that owns its meaning (for example `src/billing/`, `src/db/`, `src/<feature>/`).
+  `src/lib/` holds only small helpers that no feature owns; it is not a place for "shared" code by default.
+- Before writing a function, search `src/` for one that already does it (name, then behaviour: date math,
+  formatting, validation). Extend the owner's function instead of writing a second one.
+- A type lives with the code that owns it. A type used by one file stays in that file. No project-wide
+  `types.ts`; never declare a second type with the same shape. Use `import type` for type-only imports.
+- One source for each value: strings in the i18n files, colours and spacing in the theme, domain data in its
+  owning data module. Screens read them; they do not repeat them.
+
+Before reporting a task done, check your diff: logic that does not need React moves out of screens into the
+owning feature module, and no new function duplicates an existing one.
+
 ## Architecture
 
 - TypeScript strict. No `any` without a comment explaining why.

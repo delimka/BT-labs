@@ -75,6 +75,9 @@ Reviewer prompt template: `.agents/vendor/superpowers/skills/requesting-code-rev
 - Check the diff against the acceptance criteria line by line, then correctness, error handling, tests that
   would catch a regression, security (see the `security-review` skill), accessibility for UI changes, and
   BT Labs rules (pinned versions, no paid services, offline first, no secrets).
+- Check structure: each new function and type sits with its owning feature, does not repeat an existing one
+  (search `src/` for the same name and behaviour), and screens hold no logic that could live in a React-free
+  module. See "One owner for every piece of code" in the `mobile` skill.
 - Run the tests yourself; do not rely on the author's report.
 - Calibrate severity honestly; not everything is Critical. A finding needs a file, a line and a concrete
   failure scenario.

@@ -23,6 +23,11 @@ only when the code it describes no longer exists.
 - Hoisted pnpm paths can still exceed Windows MAX_PATH in generated C++ objects. Use Android SDK CMake
   3.31.6 (Ninja 1.12.1) through local `android.cmakeVersion=3.31.6`, with Windows long paths enabled;
   CMake 3.22.1 bundles Ninja 1.10.2. Applies to local Expo Android builds.
+- A scheduled or background job writes "started" to its log before it does any work, and reports a previous
+  run that never finished. A job killed at start-up otherwise leaves a quiet log that looks healthy. Applies to
+  the agent-handoff runner, scheduled checks and backup scripts.
+- Run `pnpm audit --prod` in every app's CI, without blocking merges. Known advisories in a framework release
+  otherwise surface only by chance in a local dev-server notice.
 - Write handoff checkpoints before long commands. A provider quota error can prevent a final report;
   an external runner can record the stop, but cannot reconstruct work that was never written down.
 - Run `pnpm install --frozen-lockfile` before a native build that will be verified or shipped. With the hoisted
