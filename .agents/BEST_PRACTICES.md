@@ -37,6 +37,11 @@ only when the code it describes no longer exists.
   layout, packages dropped from the lockfile stay in `node_modules` (52 did in the Expo starter) and can be
   autolinked. If a build already ran, check its autolinking output (`android/build/generated/autolinking/`,
   `ExpoModulesPackageList.kt`).
+- On Windows a running Metro watches `node_modules` and can lock directories, so `pnpm install` fails with
+  EPERM/ENOENT on a `*_tmp_*` rename. Stop your own Metro before installing; if it belongs to someone else, work
+  in a `git worktree` with its own frozen install. A debug build on the emulator loads JS from `10.0.2.2:8081`
+  by default, so `adb reverse` alone does not redirect it to another port: set the app's development server
+  host (dev menu, or `debug_http_host`) and remove it afterwards.
 - When an Android emulator cannot reach Metro at `10.0.2.2`, run `adb reverse tcp:8081 tcp:8081` and set the
   development server to `localhost:8081`. Do not change app code or firewall rules for it.
 - Test Gradle guards that run in `gradle.taskGraph.whenReady` (such as missing release signing) with
