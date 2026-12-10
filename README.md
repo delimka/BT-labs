@@ -1,45 +1,100 @@
 # BT Labs
 
-AI-powered software studio. A team of AI agents researches markets, proposes product ideas, builds and tests
-mobile apps, prepares releases and drafts marketing. The owner approves or rejects at defined gates.
+BT Labs is my experiment: a small software studio where the "employees" are AI agents and I'm the owner who
+says yes or no. The goal right now is pretty simple: ship one original Android app to Google Play and make
+the first real money from it, without paying for any extra services along the way.
 
-## How it works
+This repo is the studio's rulebook. The apps themselves live in their own repositories.
+
+## How the studio works
+
+I talk to one agent, the CTO. The CTO picks the next task, hands it to the right specialist, checks what
+comes back and asks me when a decision is mine to make.
 
 ```
-Researcher ──► idea ──► [owner approves idea]
-                              │
-Product Manager ──► requirements + tasks ──► [owner approves scope]
-                              │
-Developer ──► code + tests ──► QA Engineer ──► release checklist ──► [owner approves release]
-                              │
-Marketing ──► store listing + post drafts ──► [owner approves each post]
+Researcher ──► idea card ──► [I approve the idea]
+                                   │
+Product manager ──► PRD + task files ──► [I approve the scope]
+                                   │
+Designer / Developer ──► screens, code, tests
+                                   │
+QA engineer ──► review against acceptance criteria ──► back to Developer if it fails
+                                   │
+Legal / Ops ──► privacy, Data safety, signed release ──► [I approve the release]
+                                   │
+Marketing ──► store listing, post drafts ──► [I approve every public post]
 ```
 
-- Agents run on Claude Code and Codex CLI. When one reaches its usage limit, work continues on the other
-  through a written handoff.
-- Apps are built with React Native, [Expo](https://expo.dev) and TypeScript.
-- Each app lives in its own repository. This repository holds the studio's agent rules.
+The team: CTO, researcher, product manager, designer, developer, QA engineer, legal, ops and marketing.
+Each role is a short file that says what the agent owns, what it must hand back and where it has to stop
+and ask me.
 
-## Contents
+A few rules matter more than the rest:
+
+- **Nothing outward-facing happens without me.** Starting a product, publishing, releasing, spending
+  money: the agents stop and write an approval request.
+- **State lives in files, not in chat.** Every task file has a handoff section, and there is one shared
+  handoff document for the whole studio. Any agent can pick up a task cold, and so can a different AI.
+- **No "trust me, tests pass".** An agent can only claim a check passed if it actually ran it. QA re-runs
+  everything itself.
+- **No clones, no templates-with-a-new-icon.** Store policies kill developer accounts for that, and it's
+  boring anyway.
+- **Market claims need a source.** A model saying "great idea, 9/10" is not evidence.
+
+## What are skills?
+
+Roles say *who* does the work. Skills say *how* to do a specific kind of work well. A skill is a focused
+instruction file an agent loads only when the task needs it, so it doesn't eat context the rest of the time.
+
+The studio currently has skills for:
+
+- **Mobile**: building React Native + Expo apps for Android without the usual Windows and native-build pain.
+- **Testing**: what to test, how to prove it, how to report it honestly.
+- **Security review**: secrets, storage, permissions, network, third-party SDKs.
+- **Store release**: getting from a working build to a Google Play submission that won't be rejected.
+- **Agent handoff**: a shared state document plus a small runner. When Claude Code hits its usage limit
+  in the middle of a task, the runner hands the same task to Codex CLI (or the other way round), using the
+  subscriptions I already have, no paid API keys.
+
+Next to the skills there is [`.agents/BEST_PRACTICES.md`](.agents/BEST_PRACTICES.md): every time a real bug or
+one of my corrections teaches something reusable, it goes in there so the same mistake doesn't happen twice.
+
+The role and skill files themselves are private now. I'm planning to package some of them as products,
+so they're kept out of the public repo. The early versions are still in this repo's history.
+
+## What it has actually done so far
+
+Honest status, no marketing:
+
+- **Idea research.** The researcher went through ten app ideas, checked the competition on Google Play and
+  scored each one. None scored high enough, so nothing went to me for approval. Turns out "no app does
+  this" is almost never true. That's the system working as intended.
+- **Expo starter app.** A reusable template every future app starts from: SQLite with migrations, AdMob
+  that only loads after the user gives consent (Google UMP), a "Pro" one-time purchase that removes ads,
+  and a signed release build on Windows. It's checked on an emulator: consent form, test ad, data
+  surviving a restart. A real purchase isn't verified yet because that needs a Play Console product.
+- **QA earned its keep.** It sent the starter back because a pending payment could freeze the Pro buttons,
+  and the handoff runner back because a fallback could skip one of my approval gates. Both are fixed now
+  and covered by regression tests.
+- **Claude ⇄ Codex handoff.** The runner and its tests are done. A real switch between the two accounts
+  hasn't been tested yet.
+
+First app in the store: not yet. That's the next milestone.
+
+## Stack
+
+- Agents: [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and Codex CLI, on regular
+  subscriptions.
+- Apps: React Native, [Expo](https://expo.dev), TypeScript, built locally on Windows.
+- Money: AdMob and Google Play Billing. No paid SaaS, no analytics SDKs.
+
+## What's in this repo
 
 | Path | What it is |
 |---|---|
-| [AGENTS.md](AGENTS.md) | Rules every agent follows |
+| [AGENTS.md](AGENTS.md) | The rules every agent follows, whichever AI runs it |
 | [CLAUDE.md](CLAUDE.md) | Claude Code entry point |
-| [.claude/agents/](.claude/agents) | Roles: researcher, product manager, developer, QA engineer, marketing |
-| [.agents/skills/](.agents/skills) | Task-specific instructions: mobile, testing, security review, store release |
 | [.agents/BEST_PRACTICES.md](.agents/BEST_PRACTICES.md) | Lessons learned from real defects |
 
-## Private parts (not in this repository)
-
-The studio's business information is kept locally by the owner and is intentionally excluded from this public
-repository (see [.gitignore](.gitignore)). Agents read these folders when they are present.
-
-| Path | What it holds |
-|---|---|
-| `docs/` | Operating model, budget, roadmap, processes, playbooks, templates and the decision log |
-| `ideas/` | Researched product ideas with evidence and scoring |
-| `products/` | Requirements, task backlog, QA reports and marketing drafts for each product in progress |
-| `approvals/` | Approval requests and the owner's decisions |
-
-Application source code is kept in separate repositories, one per app.
+Kept locally and not published: role definitions, skills, company docs (budget, roadmap, processes,
+decision log), idea cards, product plans and my approvals. App source code lives in separate repos.

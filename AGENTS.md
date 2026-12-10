@@ -12,8 +12,9 @@ without adding paid services.
 
 ## Layout
 
-- `.claude/agents/`: role definitions (researcher, product-manager, developer, qa-engineer, marketing).
-  Claude Code runs them as subagents; in Codex, read the role file and follow it as your instructions.
+- `.claude/agents/`: role definitions (cto, researcher, product-manager, legal, designer, developer, qa-engineer,
+  ops, marketing). The main session acts as the CTO. Claude Code runs the other roles as subagents; in Codex, read
+  the role file and follow it as your instructions.
 - `.agents/skills/`: task-specific engineering instructions.
 - `.agents/BEST_PRACTICES.md`: rules learned from real defects and owner corrections.
 - Company documentation, ideas, product plans and approvals are kept locally and are not part of this
@@ -42,6 +43,11 @@ without adding paid services.
 11. User-facing text must serve a real user need: no technical filler, invented legal information,
     placeholder or unfinished-content labels, or decorative explanatory paragraphs. Missing mandatory legal
     facts block publication.
+
+## Shared project state
+
+Read `docs/HANDOFF.md` at session startup when present. After a meaningful change, update its latest changes,
+verification and next steps, plus the detailed task handoff. Both providers use these files to resume work.
 
 ## Before editing
 

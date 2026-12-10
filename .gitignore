@@ -4,8 +4,9 @@
 /products/
 /approvals/
 
-# Private agent skills (kept locally; distribute only owner-approved packages)
+# Private agent roles and skills (kept locally; distribute only owner-approved packages)
 /.agents/skills/
+/.claude/agents/
 
 # Dependencies and build output
 node_modules/
