@@ -66,13 +66,14 @@ outside its scope.
 ## Source ownership
 
 The runner originated in [BT-agent-handoff](https://github.com/delimka/BT-agent-handoff), based on commit
-[`00c6c3a`](https://github.com/delimka/BT-agent-handoff/commit/00c6c3a). This copy adds the local
-failure-classification fix and the module split. An ordinary error after a quota stop request must remain
-an error rather than trigger provider fallback; that regression stays covered through the refactor.
-The standalone repository has not received these local changes yet.
+[`00c6c3a`](https://github.com/delimka/BT-agent-handoff/commit/00c6c3a). The failure-classification fix and
+module split developed here are also included in standalone
+[`178f590`](https://github.com/delimka/BT-agent-handoff/commit/178f590). All 17 shared package files match
+that committed version. An ordinary error after a quota stop request must remain an error rather than
+trigger provider fallback; that regression stays covered through the refactor.
 
-Updates from the standalone repository need a reviewed integration rather than overwriting this package
-with the old monolithic script. A distribution includes the skill instructions, template, agent metadata,
+Updates between the repositories need a reviewed integration and package comparison. A distribution
+includes the skill instructions, template, agent metadata,
 runner guide, entry scripts, complete `scripts/agent_handoff/` package and sanitized fixtures. Repository
 metadata, local settings and run logs are not part of it. I run the distributed copy's tests after changes.
 

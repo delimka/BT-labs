@@ -17,10 +17,10 @@ runner for handing a task between providers. The apps live in their own reposito
 | The next five engineering steps | [Roadmap](ROADMAP.md) |
 | A real defect and recovery story | [Case study](CASE_STUDY.md) |
 
-The runner originated in [BT-agent-handoff](https://github.com/delimka/BT-agent-handoff). This repo includes
-the implementation alongside the agent instructions, with a local failure-classification fix and modules
-for the CLI, task workflow, providers, processes, quota handling and file state. Those local changes have
-not yet been ported to the standalone repository.
+The runner is also maintained in [BT-agent-handoff](https://github.com/delimka/BT-agent-handoff). Its
+[modular version](https://github.com/delimka/BT-agent-handoff/commit/178f590) shares the runtime and tests
+with this copy: CLI, task workflow, providers, processes, quota handling and file state. The ordinary-failure
+classification fix is included in both repositories.
 
 ## How the studio works
 

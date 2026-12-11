@@ -15,9 +15,10 @@ Updated: 2026-12-11. I use this page to separate implemented behavior from plann
 | Real continuation by another provider | [Case study](../../CASE_STUDY.md) | I started the replacement session by hand; this was not automatic failover |
 
 The runner originated from
-[BT-agent-handoff commit `00c6c3a`](https://github.com/delimka/BT-agent-handoff/commit/00c6c3a). This copy adds
-the failure-classification fix described below and a module split. The standalone repository has not yet
-received those local changes. Its original snapshot parity does not describe the current modular layout.
+[BT-agent-handoff commit `00c6c3a`](https://github.com/delimka/BT-agent-handoff/commit/00c6c3a). The
+failure-classification fix described below and the module split are now shared with standalone
+[`178f590`](https://github.com/delimka/BT-agent-handoff/commit/178f590); all 17 shared package files match
+that committed version. The standalone README and studio documentation serve their respective repositories.
 
 ## Validation recorded on 2026-12-11
 
