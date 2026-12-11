@@ -81,6 +81,14 @@ only when the code it describes no longer exists.
   errors; switch only for an explicit quota outcome, a cooperative quota checkpoint or a runner-initiated
   grace termination. Test a permission failure after the stop request, not only before it.
 
+- Quota stop files belong to one provider attempt. Clear the previous marker before launching the next
+  attempt, or use distinct paths in its prompt and watcher. A shared stale marker made a fresh provider
+  stop immediately and falsely report that both subscriptions were exhausted. Applies to provider fallback.
+
+- Check the complete CLI argument combination against the installed executable, then encode its refusal
+  rules in fake CLIs. Individual help options do not prove they compose: Codex refuses `--sandbox` with
+  `--approve-for-me`, which selects workspace-write itself. Applies to provider invocation changes.
+
 ## Mobile UI
 
 - Give each control a unique accessible name that starts with its visible text ("Yes, payroll payments in

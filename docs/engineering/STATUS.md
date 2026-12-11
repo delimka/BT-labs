@@ -19,10 +19,31 @@ Updated: 2026-12-11. I use this page to separate implemented behavior from plann
 consumes a pinned package recorded in [agent-runtime.lock.json](../../agent-runtime.lock.json).
 Use the [one-way sync procedure](REPOSITORIES.md) for updates; runtime fixes start upstream.
 
-The runtime is pinned at `659094a055fc3a5e63e531d3d482465556f85bef`: the same runner and verification,
-ported to TypeScript (runtime T001-T003). Node.js 22.18+ runs it directly; Python is no longer needed to run
+The runtime is pinned at `93d5cc3fc2b12382db4c4f1f4caecc3e131fa020`: the TypeScript runner and verification,
+with isolated quota stop requests and opt-in Codex automatic approval review. Node.js 22.18+ runs it directly; Python is no longer needed to run
 or test it. The sync script selects `src/`, `test/` and `package.json` (36 files) and still recognizes the old
 Python layout so the update could delete it.
+
+## Quota isolation and Codex approval review (2026-12-11)
+
+Each provider attempt clears the previous attempt's quota stop file before starting. Fake providers that
+obey the prompt's stop-file path reproduced false exit 75 outcomes in both fallback directions and after
+an ordinary alternate-provider error; the new regressions pass with cleanup in place.
+
+`--codex-mode auto` (also `codex_mode` in private settings and `-CodexMode` in PowerShell) adds
+`--approve-for-me` after checking the installed CLI's help. `sandbox` remains the default. Both modes
+keep `workspace-write`; unsupported modes and missing capabilities stop the run before the Codex model
+starts. Automatic approval review can still refuse an action.
+
+Upstream validation: the full Node test suite passed **114 tests, 2 platform skips**, and type checking
+passed. The studio snapshot matches all 36 pinned package files; its independently run full suite also
+passed **114 tests, 2 platform skips** on the initial adoption. The first real launch exposed a CLI
+argument conflict before a model started: `--approve-for-me` cannot be combined with `--sandbox`.
+Correction `93d5cc3` uses only the auto flag (which selects workspace-write) and teaches the fake CLI
+to reject the invalid pair. The corrective regression failed four tests before the fix and passed all
+13 focused tests afterward. The final source full suite passed 114 tests with 2 skips, and type checking
+passed. The corrected snapshot matches the source; its full rerun, independent QA of the correction,
+and the real installation/local-commit retry remain pending. Work is paused at this checkpoint.
 
 ## TypeScript runtime adoption (2026-12-11)
 
