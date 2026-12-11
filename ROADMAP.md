@@ -7,15 +7,15 @@ Phase 0 is complete: the runtime is modular and both repositories share the same
 Phase 1 is implemented upstream and adopted here at runtime `b029838`; the studio cases ran on 2026-12-11
 and await owner review ([Engineering status](docs/engineering/STATUS.md)).
 
-## Next: verification
+## Verification (phase 1, done)
 
 [V001-V006](https://github.com/delimka/BT-agent-runtime/blob/main/ROADMAP.md) are implemented in the runtime
 repository. [V007: studio integration](docs/engineering/backlog/V007-runtime-integration.md) adopted that
-version and exercised it on Deadline Calendar; it awaits owner review.
+version and exercised it on Deadline Calendar; the owner accepted the results on 2026-12-11.
 
 | Work | Runtime owner | BT Labs work | Status |
 |---|---|---|---|
-| 1. Verification | Manifest, executor, fingerprint, evidence and runner gate | V007: adopt the reviewed version and validate a studio task | Adopted; in review |
+| 1. Verification | Manifest, executor, fingerprint, evidence and runner gate | V007: adopt the reviewed version and validate a studio task | Done (owner accepted 2026-12-11) |
 | 2. Recovery | Handoff validation and action identity | Define which studio actions may resume | Planned |
 | 3. Role workflow | Bounded step execution and generic transitions | Developer/QA roles, review rules and repair limits | Planned |
 | 4. Measurement | Trace format and evaluation support | Real app-task cases, baselines and adoption evidence | Planned |

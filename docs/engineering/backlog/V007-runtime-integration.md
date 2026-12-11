@@ -1,6 +1,6 @@
 ---
 id: V007
-status: in_review
+status: done
 depends_on: [V006]
 ---
 # V007: Adopt runtime verification in BT Labs
@@ -19,4 +19,5 @@ Do not edit runtime verification code in this repository. Fix it upstream and ad
 Status 2026-12-11: adopted runtime `b0298386d7d7cc4afb93ee31464ee1d19dab3b49` with the sync command after the
 sync script learned the `verification` and `runtime_common` packages. The Deadline Calendar manifest
 (template in [verification/](../verification/deadline-calendar.manifest.json)) passed the four studio cases;
-results are in [Engineering status](../STATUS.md). Awaiting owner review of the outcomes.
+results are in [Engineering status](../STATUS.md). Re-adopted on the TypeScript runtime `659094a` with the same
+results. The owner accepted the outcomes on 2026-12-11.
