@@ -64,9 +64,10 @@ only when the code it describes no longer exists.
   worked for real" when the owner had started Codex by hand; only the resume from handoff files was real. Call it
   automatic fallback only when the agent-handoff runner (`claude -p`/`codex exec`) launched the next provider.
   No provider takes over on its own: an interactive session runs only when someone starts it.
-- Delete `__pycache__/`/`*.pyc` recursively before archiving a package. Run Python tests with `python -B`
-  and set `PYTHONDONTWRITEBYTECODE=1` in test subprocess environments: `-B` is not inherited by child Python
-  processes. Package imports otherwise create caches that embed local paths, including the username.
+- Delete `__pycache__/`/`*.pyc` recursively before archiving a Python package. Run Python tests with
+  `python -B` and set `PYTHONDONTWRITEBYTECODE=1` in test subprocess environments: `-B` is not inherited by
+  child Python processes. Package imports otherwise create caches that embed local paths, including the
+  username. (The agent-handoff runtime is TypeScript since runtime T003 and creates no such caches.)
 - Before switching branches or merging a commit that untracks files (`git rm --cached` + `.gitignore`), back up
   those files outside the repository. Git treats ignored files as expendable: checking out a branch where they
   are still tracked overwrites them, and merging the untracking commit deletes them from disk. Restore from

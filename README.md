@@ -4,14 +4,14 @@ I'm building BT Labs, a software studio where I use Claude Code and Codex to res
 apps. I set the direction, review the results and make the release decisions. AI agents do much of the
 implementation; I keep their tasks, checks and handoffs in files so the work can survive a session ending.
 
-This repository contains the operating system for that work: agent roles, reusable skills and a Python
+This repository contains the operating system for that work: agent roles, reusable skills and a TypeScript
 runner for handing a task between providers. The apps live in their own repositories.
 
 ## Start here
 
 | What to inspect | Where |
 |---|---|
-| Executable orchestration code | [Entry point](.agents/skills/agent-handoff/scripts/run_task.py), [task workflow](.agents/skills/agent-handoff/scripts/agent_handoff/application.py) and [tests](.agents/skills/agent-handoff/scripts/test_run_task.py) |
+| Executable orchestration code | [Entry point](.agents/skills/agent-handoff/src/run-task.ts), [task workflow](.agents/skills/agent-handoff/src/runner/application.ts) and [tests](.agents/skills/agent-handoff/test/runner.test.ts) |
 | Architecture and permission boundaries | [How the pieces fit together](docs/engineering/ARCHITECTURE.md) |
 | Current evidence and limitations | [Engineering status](docs/engineering/STATUS.md) |
 | The next five engineering steps | [Roadmap](ROADMAP.md) |
@@ -69,7 +69,7 @@ The studio currently has skills for:
 - **Security review**: a checklist grouped by OWASP MASVS, starting from the merged Android manifest.
 - **Store release**: from a working build to a Google Play submission that won't get rejected.
 - **Debugging**, **performance**, **accessibility**, **code review and git**.
-- **Agent handoff**: shared task state and a Python runner. It starts Claude Code or Codex CLI, watches
+- **Agent handoff**: shared task state and a TypeScript runner. It starts Claude Code or Codex CLI, watches
   reported usage and can move a task to the other provider at a configured threshold or a terminal quota
   failure. It preserves approval stops and does not switch on an ordinary build or network failure.
   Process behavior is covered by fake-CLI tests; a fully automatic switch on a real exhausted quota is
@@ -106,10 +106,12 @@ business time-saving claim. An original app has not shipped to Google Play yet.
 
 ## Run the runner tests
 
-Requires Python 3.10+ and Git. The tests use fake local CLIs; no model calls, accounts or API keys are needed.
+Requires Node.js 22.18+ and Git; nothing to install. The tests use fake local CLIs; no model calls, accounts
+or API keys are needed.
 
 ```sh
-python -B -m unittest discover -s .agents/skills/agent-handoff/scripts -p "test_*.py"
+cd .agents/skills/agent-handoff
+node --test "test/**/*.test.ts"
 ```
 
 For real task execution, install and sign in to Claude Code and Codex CLI with subscription accounts, then

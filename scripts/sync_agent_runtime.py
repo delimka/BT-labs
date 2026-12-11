@@ -16,25 +16,36 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / ".agents/skills/agent-handoff"
 LOCK = ROOT / "agent-runtime.lock.json"
 REPOSITORY = "https://github.com/delimka/BT-agent-runtime"
-# Runtime Python packages copied whole: the runner, verification and their shared infrastructure.
-PACKAGES = ("scripts/agent_handoff", "scripts/verification", "scripts/runtime_common", "scripts/tests")
+# The TypeScript runtime (Node.js 22.18+ runs src/ directly) and its fake-CLI test suite.
+PACKAGES = ("src", "test")
 FIXED = {
     "SKILL.md", "agents/openai.yaml", "assets/HANDOFF.md", "references/runner.md",
-    "scripts/run_task.py", "scripts/run_task.ps1", "scripts/test_run_task.py",
+    "package.json", "scripts/run_task.ps1", "src/run-task.ts",
 }
+# The Python layout before runtime T003, still recognized so --update can replace and delete it.
+LEGACY_PACKAGES = ("scripts/agent_handoff", "scripts/verification", "scripts/runtime_common", "scripts/tests")
+LEGACY_FIXED = {"scripts/run_task.py", "scripts/test_run_task.py"}
 
 
-def selected(name):
+def legacy(name):
     path = PurePosixPath(name)
-    return (name in FIXED
+    return (name in LEGACY_FIXED
             or (path.parent == PurePosixPath("scripts/fixtures") and path.suffix == ".jsonl")
-            or (name.startswith(tuple(package + "/" for package in PACKAGES))
+            or (name.startswith(tuple(package + "/" for package in LEGACY_PACKAGES))
                 and path.suffix == ".py")
             or (path.parent == PurePosixPath("scripts")
                 and path.name.startswith("test_") and path.suffix == ".py"))
 
 
-def validate_names(names):
+def selected(name):
+    path = PurePosixPath(name)
+    return (name in FIXED
+            or (name.startswith("src/") and path.suffix == ".ts")
+            or (name.startswith("test/") and path.suffix in (".ts", ".mjs", ".jsonl"))
+            or legacy(name))
+
+
+def validate_names(names, complete=True):
     seen = set()
     for name in names:
         parts = name.split("/")
@@ -46,7 +57,7 @@ def validate_names(names):
                 or name.casefold() in seen):
             raise ValueError("unsafe or duplicate package path")
         seen.add(name.casefold())
-    if not FIXED.issubset(names):
+    if complete and not FIXED.issubset(names):
         raise ValueError("package is missing required files")
 
 
@@ -99,8 +110,9 @@ def read_commit(source, commit):
         info, raw_name = record.split(b"\t", 1)
         mode, kind, oid = info.decode("ascii").split()
         name = raw_name.decode("utf-8")
-        namespace = (name in PACKAGES + ("scripts/fixtures",)
-                     or name.startswith(tuple(package + "/" for package in PACKAGES))
+        namespaces = PACKAGES + LEGACY_PACKAGES + ("scripts/fixtures",)
+        namespace = (name in namespaces
+                     or name.startswith(tuple(package + "/" for package in namespaces))
                      or any(required.startswith(name + "/") for required in FIXED))
         if mode not in ("100644", "100755") or kind != "blob":
             if selected(name) or namespace:
@@ -152,7 +164,8 @@ def read_lock():
             or not re.fullmatch(r"[0-9a-f]{40}", lock["commit"])
             or not isinstance(lock["files"], dict)):
         raise ValueError("malformed runtime lock")
-    validate_names(lock["files"])
+    # A lock written before T003 lists the Python layout; the pinned commit's own files are checked in full.
+    validate_names(lock["files"], complete=False)
     if any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
            for value in lock["files"].values()):
         raise ValueError("malformed package hashes")

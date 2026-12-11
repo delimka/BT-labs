@@ -7,7 +7,7 @@ Updated: 2026-12-11. I use this page to separate implemented behavior from plann
 | Capability | Evidence | Boundary |
 |---|---|---|
 | Agent roles and engineering skills | [Roles](../../.claude/agents/), [skills](../../.agents/skills/) and [case study](../../CASE_STUDY.md) | Roles are instructions coordinated through sessions; automatic role scheduling is planned |
-| Claude Code / Codex task runner | [Python source](../../.agents/skills/agent-handoff/scripts/run_task.py) | Starts CLI sessions; does not attach to existing editor chats |
+| Claude Code / Codex task runner | [TypeScript source](../../.agents/skills/agent-handoff/src/run-task.ts) | Starts CLI sessions; does not attach to existing editor chats |
 | Modular runtime | [Module ownership and dependencies](ARCHITECTURE.md) | CLI, workflow, provider access, processes, quota, terminal events and file state have separate owners; behavior and launch commands are preserved |
 | Quota-aware provider selection and handoff | Threshold monitoring, terminal-error classification and provider ordering in the runner | A real quota-triggered automatic account-to-account switch remains unverified |
 | Checkpoints and approval-status handling | Atomic state writes, task status allowlist and fake-CLI regression tests | Narrative handoff still depends on the agent; state checks do not replace CLI/OS permissions |
@@ -19,8 +19,24 @@ Updated: 2026-12-11. I use this page to separate implemented behavior from plann
 consumes a pinned package recorded in [agent-runtime.lock.json](../../agent-runtime.lock.json).
 Use the [one-way sync procedure](REPOSITORIES.md) for updates; runtime fixes start upstream.
 
-The runtime is pinned at `b0298386d7d7cc4afb93ee31464ee1d19dab3b49`, which adds verification (V001-V006).
-The sync script now copies the `verification` and `runtime_common` packages too (30 files).
+The runtime is pinned at `659094a055fc3a5e63e531d3d482465556f85bef`: the same runner and verification,
+ported to TypeScript (runtime T001-T003). Node.js 22.18+ runs it directly; Python is no longer needed to run
+or test it. The sync script selects `src/`, `test/` and `package.json` (36 files) and still recognizes the old
+Python layout so the update could delete it.
+
+## TypeScript runtime adoption (2026-12-11)
+
+Command, from `.agents/skills/agent-handoff/`: `node --test "test/**/*.test.ts"`. The snapshot suite passed
+**103 tests on Windows / Node 24.19.0** (2 skipped: symbolic links not permitted for this account; a
+POSIX-only signal test). Upstream CI for the same commit passed on Windows and Ubuntu with Node 22.18 and 24.
+
+The V007 studio cases below were rerun on this snapshot with the same app checks and fake providers, and gave
+the same results: valid review `review_verified` with all 4 checks passed; `--check-evidence` 0, 1 after an
+app edit, 0 once reverted; a failing jest probe blocked the task (`verification_failed`, no switch); an
+owner-approval stop ran no checks. `run-task.ps1 -DryRun` with `-VerifyManifest` and `-VerifyRoot` printed
+both provider commands; without `-VerifyRoot` it refused. The app repository was unchanged afterwards.
+
+The sections below record the Python runtime as it was tested at the time.
 
 ## Validation recorded on 2026-12-11
 

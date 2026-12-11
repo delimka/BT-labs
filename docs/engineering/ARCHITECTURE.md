@@ -20,32 +20,32 @@ flowchart TD
 
 ## Code map
 
-The [entry point](../../.agents/skills/agent-handoff/scripts/run_task.py) delegates to three local Python packages.
-Imports point one way: `agent_handoff` -> `verification` -> `runtime_common` (enforced by `test_layers.py`).
+The [entry point](../../.agents/skills/agent-handoff/src/run-task.ts) delegates to three TypeScript layers; Node.js 22.18+ runs them directly.
+Imports point one way: `runner` -> `verification` -> `common` (enforced by `test/layers.test.ts`).
 
-`agent_handoff/`, the runner:
+`runner/`, the task workflow:
 
 | Module | Responsibility |
 |---|---|
-| [cli.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/cli.py) | Parse options and handle command-line errors |
-| [application.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/application.py) | Coordinate one task, provider attempts, checkpoints and stopping gates |
-| [providers.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/providers.py) | Locate CLIs, check subscription authentication and permission modes, build invocation arguments |
-| [processes.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/processes.py) | Run a provider process and monitor quota stop requests |
-| [state.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/state.py) | Workspace paths, task fields, review requests, initialization, checkpoints and locking |
-| [quota.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/quota.py) | Usage parsing, observations/cache, reset handling, thresholds and provider ordering |
-| [events.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/events.py) | Classify terminal outcomes without mistaking tool/transient errors for subscription quota |
+| [cli.ts](../../.agents/skills/agent-handoff/src/runner/cli.ts) | Parse options and handle command-line errors |
+| [application.ts](../../.agents/skills/agent-handoff/src/runner/application.ts) | Coordinate one task, provider attempts, checkpoints and stopping gates |
+| [providers.ts](../../.agents/skills/agent-handoff/src/runner/providers.ts) | Locate CLIs, check subscription authentication and permission modes, build invocation arguments |
+| [processes.ts](../../.agents/skills/agent-handoff/src/runner/processes.ts) | Run a provider process and monitor quota stop requests |
+| [state.ts](../../.agents/skills/agent-handoff/src/runner/state.ts) | Workspace paths, task fields, review requests, initialization, checkpoints and locking |
+| [quota.ts](../../.agents/skills/agent-handoff/src/runner/quota.ts) | Usage parsing, observations/cache, reset handling, thresholds and provider ordering |
+| [events.ts](../../.agents/skills/agent-handoff/src/runner/events.ts) | Classify terminal outcomes without mistaking tool/transient errors for subscription quota |
 
 `verification/`, trusted checks for a review request:
 
 | Module | Responsibility |
 |---|---|
-| [gate.py](../../.agents/skills/agent-handoff/scripts/verification/gate.py) | Run the checks for one review request and decide from fresh evidence |
-| [manifest.py](../../.agents/skills/agent-handoff/scripts/verification/manifest.py) | Load and validate the owner's check list; refuse agent-editable locations |
-| [executor.py](../../.agents/skills/agent-handoff/scripts/verification/executor.py) | Run one check without a shell, with timeout and output limit |
-| [fingerprint.py](../../.agents/skills/agent-handoff/scripts/verification/fingerprint.py) | Hash the Git state the checks examined |
-| [report.py](../../.agents/skills/agent-handoff/scripts/verification/report.py) | Write and validate versioned evidence |
+| [gate.ts](../../.agents/skills/agent-handoff/src/verification/gate.ts) | Run the checks for one review request and decide from fresh evidence |
+| [manifest.ts](../../.agents/skills/agent-handoff/src/verification/manifest.ts) | Load and validate the owner's check list; refuse agent-editable locations |
+| [executor.ts](../../.agents/skills/agent-handoff/src/verification/executor.ts) | Run one check without a shell, with timeout and output limit |
+| [fingerprint.ts](../../.agents/skills/agent-handoff/src/verification/fingerprint.ts) | Hash the Git state the checks examined |
+| [report.ts](../../.agents/skills/agent-handoff/src/verification/report.ts) | Write and validate versioned evidence |
 
-`runtime_common/`, shared infrastructure that knows no tasks, providers or checks: [files.py](../../.agents/skills/agent-handoff/scripts/runtime_common/files.py) (atomic writes, timestamps), [processes.py](../../.agents/skills/agent-handoff/scripts/runtime_common/processes.py) (process groups, tree termination), [paths.py](../../.agents/skills/agent-handoff/scripts/runtime_common/paths.py) and [digest.py](../../.agents/skills/agent-handoff/scripts/runtime_common/digest.py).
+`common/`, shared infrastructure that knows no tasks, providers or checks: [files.ts](../../.agents/skills/agent-handoff/src/common/files.ts) (atomic writes, timestamps), [processes.ts](../../.agents/skills/agent-handoff/src/common/processes.ts) (process groups, tree termination), [paths.ts](../../.agents/skills/agent-handoff/src/common/paths.ts), [digest.ts](../../.agents/skills/agent-handoff/src/common/digest.ts), [json.ts](../../.agents/skills/agent-handoff/src/common/json.ts) and [executables.ts](../../.agents/skills/agent-handoff/src/common/executables.ts).
 
 ```mermaid
 flowchart LR
@@ -58,7 +58,7 @@ flowchart LR
     Processes --> Events[Terminal events]
     Processes --> Quota
     Gate --> Checks[Manifest, executor, fingerprint, report]
-    Processes --> Common[runtime_common]
+    Processes --> Common[common]
     State --> Common
     Quota --> Common
     Checks --> Common
