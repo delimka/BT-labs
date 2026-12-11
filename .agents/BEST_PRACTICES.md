@@ -81,6 +81,14 @@ only when the code it describes no longer exists.
   errors; switch only for an explicit quota outcome, a cooperative quota checkpoint or a runner-initiated
   grace termination. Test a permission failure after the stop request, not only before it.
 
+## Mobile UI
+
+- Give each control a unique accessible name that starts with its visible text ("Yes, payroll payments in
+  November 2026"). An `aria-label` on a React Native `role="radiogroup"` View was not exposed on Android
+  (uiautomator showed only "Yes"/"No" twice), so a group label cannot carry the context.
+- Stopping the shell of a background `expo start` on Windows leaves its `node` Metro listening. Note the PID
+  when you start Metro and stop that process yourself; do not assume the task stop ended it.
+
 ## Mobile billing and releases
 
 - Every purchase outcome (purchased, pending, unknown state, error) must clear the UI busy state. Pending is a
