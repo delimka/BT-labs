@@ -23,7 +23,8 @@ authentication, permission and network failures require diagnosis rather than an
 
 Update the narrative sections of the shared document; leave its generated `agent-run` block to the runner.
 After switching providers inspect existing changes and surviving background processes before repeating work.
-Never report a previous agent's test result as a test you ran yourself.
+Never report a previous agent's test result as a test you ran yourself. With `--verify-manifest` the runner
+runs the owner's checks before a `review` status stands; see the runner reference.
 
 The runner does not attach to an already open interactive terminal. Start a task through it to enable
 automatic fallback. Manual continuation uses the same documents.
@@ -34,6 +35,6 @@ logs, local runner settings or credentials into it. If you copy or archive it fo
 1. Delete every `__pycache__/` directory and `*.pyc` file recursively. Compiled caches embed the absolute
    path of the machine that ran the tests. Run the tests with `python -B` to avoid creating them.
 2. Include only `SKILL.md`, `agents/`, `assets/`, `references/`, `scripts/*.py`, `scripts/*.ps1`,
-   the complete `scripts/agent_handoff/` Python package, `scripts/fixtures/` and the
-   repository's top-level documentation and license.
+   the complete `scripts/agent_handoff/`, `scripts/verification/` and `scripts/runtime_common/` Python
+   packages, `scripts/fixtures/` and the repository's top-level documentation and license.
 3. Search the result for usernames, home-directory paths and email addresses before sharing.

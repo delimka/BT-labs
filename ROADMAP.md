@@ -4,17 +4,18 @@ BT Labs builds apps. [BT-agent-runtime](https://github.com/delimka/BT-agent-runt
 task engine. Runtime code changes start there; this repository adopts a reviewed, pinned version.
 
 Phase 0 is complete: the runtime is modular and both repositories share the same package.
-The new ownership and sync setup was checked statically; test suites were not run for this update.
+Phase 1 is implemented upstream and adopted here at runtime `b029838`; the studio cases ran on 2026-12-11
+and await owner review ([Engineering status](docs/engineering/STATUS.md)).
 
 ## Next: verification
 
-Build [V001-V006](https://github.com/delimka/BT-agent-runtime/blob/main/ROADMAP.md) in the runtime
-repository first. Then complete [V007: studio integration](docs/engineering/backlog/V007-runtime-integration.md).
-The Verification Engine is still planned.
+[V001-V006](https://github.com/delimka/BT-agent-runtime/blob/main/ROADMAP.md) are implemented in the runtime
+repository. [V007: studio integration](docs/engineering/backlog/V007-runtime-integration.md) adopted that
+version and exercised it on Deadline Calendar; it awaits owner review.
 
 | Work | Runtime owner | BT Labs work | Status |
 |---|---|---|---|
-| 1. Verification | Manifest, executor, fingerprint, evidence and runner gate | V007: adopt the reviewed version and validate a studio task | Planned |
+| 1. Verification | Manifest, executor, fingerprint, evidence and runner gate | V007: adopt the reviewed version and validate a studio task | Adopted; in review |
 | 2. Recovery | Handoff validation and action identity | Define which studio actions may resume | Planned |
 | 3. Role workflow | Bounded step execution and generic transitions | Developer/QA roles, review rules and repair limits | Planned |
 | 4. Measurement | Trace format and evaluation support | Real app-task cases, baselines and adoption evidence | Planned |

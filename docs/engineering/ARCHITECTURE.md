@@ -20,17 +20,32 @@ flowchart TD
 
 ## Code map
 
-The [entry point](../../.agents/skills/agent-handoff/scripts/run_task.py) delegates to a local Python package:
+The [entry point](../../.agents/skills/agent-handoff/scripts/run_task.py) delegates to three local Python packages.
+Imports point one way: `agent_handoff` -> `verification` -> `runtime_common` (enforced by `test_layers.py`).
+
+`agent_handoff/`, the runner:
 
 | Module | Responsibility |
 |---|---|
 | [cli.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/cli.py) | Parse options and handle command-line errors |
 | [application.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/application.py) | Coordinate one task, provider attempts, checkpoints and stopping gates |
 | [providers.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/providers.py) | Locate CLIs, check subscription authentication and permission modes, build invocation arguments |
-| [processes.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/processes.py) | Run child processes, monitor quota stop requests and terminate owned process trees |
-| [state.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/state.py) | Workspace paths, atomic writes, task fields, initialization, checkpoints and locking |
+| [processes.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/processes.py) | Run a provider process and monitor quota stop requests |
+| [state.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/state.py) | Workspace paths, task fields, review requests, initialization, checkpoints and locking |
 | [quota.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/quota.py) | Usage parsing, observations/cache, reset handling, thresholds and provider ordering |
 | [events.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/events.py) | Classify terminal outcomes without mistaking tool/transient errors for subscription quota |
+
+`verification/`, trusted checks for a review request:
+
+| Module | Responsibility |
+|---|---|
+| [gate.py](../../.agents/skills/agent-handoff/scripts/verification/gate.py) | Run the checks for one review request and decide from fresh evidence |
+| [manifest.py](../../.agents/skills/agent-handoff/scripts/verification/manifest.py) | Load and validate the owner's check list; refuse agent-editable locations |
+| [executor.py](../../.agents/skills/agent-handoff/scripts/verification/executor.py) | Run one check without a shell, with timeout and output limit |
+| [fingerprint.py](../../.agents/skills/agent-handoff/scripts/verification/fingerprint.py) | Hash the Git state the checks examined |
+| [report.py](../../.agents/skills/agent-handoff/scripts/verification/report.py) | Write and validate versioned evidence |
+
+`runtime_common/`, shared infrastructure that knows no tasks, providers or checks: [files.py](../../.agents/skills/agent-handoff/scripts/runtime_common/files.py) (atomic writes, timestamps), [processes.py](../../.agents/skills/agent-handoff/scripts/runtime_common/processes.py) (process groups, tree termination), [paths.py](../../.agents/skills/agent-handoff/scripts/runtime_common/paths.py) and [digest.py](../../.agents/skills/agent-handoff/scripts/runtime_common/digest.py).
 
 ```mermaid
 flowchart LR
@@ -39,10 +54,14 @@ flowchart LR
     App --> Processes[Processes]
     App --> Quota[Quota]
     App --> State[State]
+    App --> Gate[Verification gate]
     Processes --> Events[Terminal events]
     Processes --> Quota
-    Processes --> State
-    Quota --> State
+    Gate --> Checks[Manifest, executor, fingerprint, report]
+    Processes --> Common[runtime_common]
+    State --> Common
+    Quota --> Common
+    Checks --> Common
 ```
 
 The application owns the workflow. Supporting modules do not import the application or command-line

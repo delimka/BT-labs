@@ -13,13 +13,14 @@ Updated: 2026-12-11. I use this page to separate implemented behavior from plann
 | Checkpoints and approval-status handling | Atomic state writes, task status allowlist and fake-CLI regression tests | Narrative handoff still depends on the agent; state checks do not replace CLI/OS permissions |
 | Process lifecycle handling | Timeout/grace handling and process-tree termination tests | Only runner-owned child processes; normal OS permission checks still apply |
 | Real continuation by another provider | [Case study](../../CASE_STUDY.md) | I started the replacement session by hand; this was not automatic failover |
+| Runner-owned verification of review requests | [V007 studio cases](#v007-studio-verification-2026-12-11), [manifest template](verification/deadline-calendar.manifest.json) | Opt-in per run with `-VerifyManifest`/`-VerifyRoot`; exercised with fake providers, not yet on a real agent task |
 
 [BT-agent-runtime](https://github.com/delimka/BT-agent-runtime) owns runtime development. The studio
 consumes a pinned package recorded in [agent-runtime.lock.json](../../agent-runtime.lock.json).
 Use the [one-way sync procedure](REPOSITORIES.md) for updates; runtime fixes start upstream.
 
-This update changes repository ownership, naming, sync tooling and backlog. The Verification Engine is
-still planned. Test suites were not run for this update; the results below describe earlier runtime code.
+The runtime is pinned at `b0298386d7d7cc4afb93ee31464ee1d19dab3b49`, which adds verification (V001-V006).
+The sync script now copies the `verification` and `runtime_common` packages too (30 files).
 
 ## Validation recorded on 2026-12-11
 
@@ -61,10 +62,38 @@ Python 3.10 and Ubuntu / Python 3.13 without model calls. Its actual run results
 [Actions](https://github.com/delimka/BT-labs/actions/workflows/runner-tests.yml); local test results do not
 establish that a remote run has passed.
 
+## V007 studio verification (2026-12-11)
+
+Snapshot suite after adoption: **103 tests passed on Windows / Python 3.11.0** (2 skipped: symbolic links
+not permitted for this account; a POSIX-only signal test). Upstream CI for the same commit passed on
+Windows and Ubuntu with Python 3.10 and 3.13.
+
+Trusted checks for Deadline Calendar (`C:/dev/bt-deadline-calendar`): both TypeScript configurations,
+`expo lint` and jest, called through `node` without package scripts. The real manifest lives outside this
+repository and the app repository (`%USERPROFILE%/.bt-labs/verification/deadline-calendar.json`); the
+[template](verification/deadline-calendar.manifest.json) is identical. On the current app code all four
+passed (jest: 15 suites, 204 tests) and left the app repository unchanged.
+
+Studio cases, run through this repository's runtime snapshot with a copy of task 006 in a temporary
+workspace, the real app repository as `--verify-root` and fake providers (no model calls):
+
+| Case | Result |
+|---|---|
+| Valid review request | Exit 0, task `review`, checkpoint `review_verified`, all 4 checks passed |
+| Evidence re-check on unchanged code | `--check-evidence` exit 0 |
+| Stale fingerprint (untracked file added to the app after checks) | `--check-evidence` exit 1: changed after checks; exit 0 again once removed |
+| Failed check (agent claims success but leaves a failing jest test) | Exit 1, task `blocked`, `verification_failed`, `unit` failed, no provider switch |
+| Owner-approval stop | Exit 0, task `waiting_for_approval`, no checks run |
+
+`run-task.ps1 -DryRun` with `-VerifyManifest` and `-VerifyRoot` on task 006 validated the manifest and
+printed the provider commands without state changes; without `-VerifyRoot` it refused, as intended.
+Not yet done: a real Claude/Codex session on an approved task with verification enabled, and owner review
+of these outcomes.
+
 ## Planned
 
-All five phases in the [roadmap](../../ROADMAP.md) are planned: runner-owned verification, validated
-handoffs, bounded Developer / QA execution, task-level evaluations and a local MCP interface.
+Phases 2-5 in the [roadmap](../../ROADMAP.md) are planned: validated handoffs, bounded Developer / QA
+execution, task-level evaluations and a local MCP interface.
 
 I have not yet measured real-agent task success against a baseline, demonstrated sustained external-team
 adoption or established a quantified time-saving claim. Passing subprocess tests is useful evidence of

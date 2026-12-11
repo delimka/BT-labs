@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / ".agents/skills/agent-handoff"
 LOCK = ROOT / "agent-runtime.lock.json"
 REPOSITORY = "https://github.com/delimka/BT-agent-runtime"
+# Runtime Python packages copied whole: the runner, verification and their shared infrastructure.
+PACKAGES = ("scripts/agent_handoff", "scripts/verification", "scripts/runtime_common", "scripts/tests")
 FIXED = {
     "SKILL.md", "agents/openai.yaml", "assets/HANDOFF.md", "references/runner.md",
     "scripts/run_task.py", "scripts/run_task.ps1", "scripts/test_run_task.py",
@@ -26,7 +28,7 @@ def selected(name):
     path = PurePosixPath(name)
     return (name in FIXED
             or (path.parent == PurePosixPath("scripts/fixtures") and path.suffix == ".jsonl")
-            or (name.startswith(("scripts/agent_handoff/", "scripts/tests/"))
+            or (name.startswith(tuple(package + "/" for package in PACKAGES))
                 and path.suffix == ".py")
             or (path.parent == PurePosixPath("scripts")
                 and path.name.startswith("test_") and path.suffix == ".py"))
@@ -97,8 +99,8 @@ def read_commit(source, commit):
         info, raw_name = record.split(b"\t", 1)
         mode, kind, oid = info.decode("ascii").split()
         name = raw_name.decode("utf-8")
-        namespace = (name in ("scripts/agent_handoff", "scripts/tests", "scripts/fixtures")
-                     or name.startswith(("scripts/agent_handoff/", "scripts/tests/"))
+        namespace = (name in PACKAGES + ("scripts/fixtures",)
+                     or name.startswith(tuple(package + "/" for package in PACKAGES))
                      or any(required.startswith(name + "/") for required in FIXED))
         if mode not in ("100644", "100755") or kind != "blob":
             if selected(name) or namespace:

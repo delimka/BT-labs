@@ -1,0 +1,12 @@
+{
+  "schema": "agent-handoff/verification-manifest",
+  "version": 1,
+  "checks": [
+    {"id": "typecheck-app", "argv": ["node", "node_modules/typescript/bin/tsc", "--noEmit"], "timeout_seconds": 300},
+    {"id": "typecheck-tests", "argv": ["node", "node_modules/typescript/bin/tsc", "--noEmit", "-p", "__tests__"],
+     "timeout_seconds": 300},
+    {"id": "lint", "argv": ["node", "node_modules/expo/bin/cli", "lint"], "timeout_seconds": 300},
+    {"id": "unit", "argv": ["node", "node_modules/jest/bin/jest.js", "--ci"], "timeout_seconds": 600}
+  ],
+  "exclude": [".idea/"]
+}

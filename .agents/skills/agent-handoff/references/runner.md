@@ -9,8 +9,8 @@ Bedrock/Vertex/Foundry switch, because these can route a run to metered billing.
 Install the skill folder into the agent's supported skills directory (Claude Code: `~/.claude/skills/` or a
 project's `.claude/skills/`; Codex: `~/.agents/skills/` or a repository's `.agents/skills/`), or keep it in a
 repository and refer to `SKILL.md` directly. Its resources resolve relative to the skill folder, not the
-author's computer. Copy the complete `scripts/agent_handoff/` Python package alongside
-`scripts/run_task.py`; a top-level `scripts/*.py` glob alone omits the runtime modules. Include `assets/`
+author's computer. Copy the complete `scripts/agent_handoff/`, `scripts/verification/` and `scripts/runtime_common/` Python
+packages alongside `scripts/run_task.py`; a top-level `scripts/*.py` glob alone omits the runtime modules. Include `assets/`
 for workspace initialization and preserve the rest of the skill as listed in `SKILL.md`.
 
 From a project directory initialize the shared document and private log exclusions once:
@@ -45,7 +45,7 @@ Options:
   These paths and `claude_mode` may also live in private `docs/agent-runner.local.json`; explicit flags win.
   Use `--settings` for another workspace-relative JSON location. Keep this customer configuration out of the
   distributable package. `scripts/run_task.ps1` is a Windows convenience launcher with task, start,
-  write-dir, timeout and Claude-mode flags.
+  write-dir, timeout, Claude-mode, verify-manifest, verify-root and check-evidence flags.
 - `--write-dir`: explicitly add a working directory when task files and app code are in different repositories.
 - `--claude-mode`: Claude permission mode, always passed explicitly so a user-level default is never
   inherited. Default `acceptEdits` (file edits in the workspace and `--add-dir` paths; other tools need
@@ -105,6 +105,65 @@ The wrapper does not invent a narrative checkpoint after a crash: use the last h
 Claude Code has a setting that waits for a claude.ai usage limit to reset and then continues automatically.
 Whether it applies to `-p` runs is not verified. If it does, Claude waits instead of failing: the runner times
 out, records a blocker and does not switch. Turn that setting off in `/config` for runner use.
+
+Verification gate. A successful CLI exit and a task set to `review` do not show that checks passed. With
+`--verify-manifest PATH` the runner runs owner-defined checks when an agent requests `review`:
+
+```json
+{
+  "schema": "agent-handoff/verification-manifest",
+  "version": 1,
+  "checks": [
+    {"id": "unit", "argv": ["python", "-m", "unittest"], "cwd": ".", "timeout_seconds": 600},
+    {"id": "lint", "argv": ["ruff", "check", "."], "timeout_seconds": 120, "expect_exit_code": 0}
+  ],
+  "exclude": ["coverage.xml", "reports/"]
+}
+```
+
+- Keep the manifest outside the workspace, its Git repository and every `--write-dir`, where agents cannot
+  edit it. A path or link into those locations is refused. Unknown fields, duplicate keys or ids, shell
+  strings, paths that leave the workspace and unsupported versions are refused too. All of these stop the
+  run before any model starts, including `--dry-run`. The flag is CLI-only; local settings cannot set it.
+- `--verify-root DIR` names the repository the checks run in and fingerprint: the workspace (default) or one
+  of the `--write-dir` directories. With `--write-dir` it is required, so code in another repository is
+  never left out silently. Other write directories are not inputs.
+- `argv` is an argument list, never a shell string. A bare program name is looked up on `PATH`; a relative
+  path is resolved from the check's `cwd`, which is relative to the verify root. On Windows only `PATHEXT`
+  types run (`npm` resolves to `npm.cmd`), and a `.cmd`/`.bat` program cannot receive arguments containing
+  cmd.exe metacharacters; call the real executable instead.
+- Each check runs once with its timeout and an 8 MiB output limit. Its own process tree is stopped on
+  timeout, output overflow or Ctrl-C. Outcomes are `passed`, `failed`, `missing_executable`,
+  `start_failed`, `timed_out`, `output_limit_exceeded` and `cancelled`.
+- The fingerprint covers the verify root's repository, HEAD, the index and the content of changed and
+  untracked files that are not ignored. It also covers the manifest digest, exclusions and the private
+  ignore rules (`.git/info/exclude`, `core.excludesFile`). Git-ignored files are not inputs. Declare
+  generated files that are not ignored in `exclude`: glob patterns where `*` also matches `/`, and a
+  trailing `/` matches a directory at any depth, for example `packages/*/dist/`. The task file is excluded
+  literally when it lies in the verify root, because the runner rewrites its status. Fingerprinting fails
+  closed for a changed submodule or nested repository and for files marked assume-unchanged or
+  skip-worktree: commit, clear or exclude them.
+- The fingerprint is taken before and after the checks. Evidence goes to `<run>/verification/evidence.json`
+  with per-check logs beside it. That evidence is read back and compared with a fresh fingerprint.
+- Any completion claim counts as a review request, whatever its case or spelling (`review`, `Done`,
+  `ready-for-review`, `completed`, `approved` and similar; see `COMPLETION_CLAIMS` in `state.py`).
+- Only if every check passed, nothing changed and the manifest was not edited during the run does the task
+  get `review`. The checkpoint then says `review_verified`. Otherwise the task becomes `blocked`, with
+  `verification_failed` or `verification_cancelled` (exit 1 or 130). The runner does not switch providers
+  and never infers owner approval. A `review` set together with a quota error, a failure or a timeout is
+  not verified (`review_unverified`, task `blocked`). Other gates such as `waiting_for_approval` run no
+  checks.
+- `--check-evidence --task T --verify-manifest PATH` runs no command. It checks that the newest evidence for
+  the task still matches the trusted manifest and the current workspace. An edit after the checks makes it
+  fail. Pass the same `--write-dir`/`--verify-root`. The PowerShell launcher has `-VerifyManifest`,
+  `-VerifyRoot` and `-CheckEvidence`. The evidence digest detects corruption and interrupted writes. It is
+  not a signature. Someone with write access to the run directory could rewrite a record, so rerun the
+  checks when that matters.
+- The handoff gets only a summary: ids, outcomes, exit codes, durations and digests; absolute paths in a
+  reason are redacted. Output, arguments and local paths stay in the private run directory. A passed check is evidence for its stated scope, not
+  owner approval.
+
+Without `--verify-manifest` the runner behaves as before and a `review` status is unverified.
 
 Verify without model calls:
 
