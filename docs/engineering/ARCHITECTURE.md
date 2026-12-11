@@ -20,18 +20,34 @@ flowchart TD
 
 ## Code map
 
-The [runner source](../../.agents/skills/agent-handoff/scripts/run_task.py) contains:
+The [entry point](../../.agents/skills/agent-handoff/scripts/run_task.py) delegates to a local Python package:
 
-| Function | Responsibility |
+| Module | Responsibility |
 |---|---|
-| `check_environment`, `check_subscription` | Refuse configurations that can route execution to metered APIs; check CLI login |
-| `invocation` | Build explicit Claude/Codex CLI arguments and retain permission checks |
-| `frontmatter`, `task_state` | Read task state and update supported fields |
-| `checkpoint`, `atomic_write` | Save run state and update the generated handoff block |
-| `usage_from_event`, `observed_usage` | Parse reported quota events and cached observations |
-| `order_providers`, `over_threshold` | Choose a provider and check the usage threshold |
-| `execute`, `terminate_tree` | Run a child process, request a checkpoint and stop its process tree when needed |
-| `run` | Coordinate attempts and preserve stopping statuses |
+| [cli.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/cli.py) | Parse options and handle command-line errors |
+| [application.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/application.py) | Coordinate one task, provider attempts, checkpoints and stopping gates |
+| [providers.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/providers.py) | Locate CLIs, check subscription authentication and permission modes, build invocation arguments |
+| [processes.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/processes.py) | Run child processes, monitor quota stop requests and terminate owned process trees |
+| [state.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/state.py) | Workspace paths, atomic writes, task fields, initialization, checkpoints and locking |
+| [quota.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/quota.py) | Usage parsing, observations/cache, reset handling, thresholds and provider ordering |
+| [events.py](../../.agents/skills/agent-handoff/scripts/agent_handoff/events.py) | Classify terminal outcomes without mistaking tool/transient errors for subscription quota |
+
+```mermaid
+flowchart LR
+    CLI[CLI] --> App[Application]
+    App --> Providers[Providers]
+    App --> Processes[Processes]
+    App --> Quota[Quota]
+    App --> State[State]
+    Processes --> Events[Terminal events]
+    Processes --> Quota
+    Processes --> State
+    Quota --> State
+```
+
+The application owns the workflow. Supporting modules do not import the application or command-line
+entry point. Each function has one implementation; the entry point does not re-export the former
+monolithic helper API. Tests import the module that owns the behavior they check.
 
 ## Boundaries
 
@@ -49,14 +65,16 @@ outside its scope.
 
 ## Source ownership
 
-The maintained runner is [BT-agent-handoff](https://github.com/delimka/BT-agent-handoff). The snapshot here
-starts from commit [`00c6c3a`](https://github.com/delimka/BT-agent-handoff/commit/00c6c3a), with a local
-failure-classification fix in `run_task.py` and its regression test in `test_run_task.py`: an ordinary error
-after a quota stop request must remain an error rather than trigger provider fallback. The standalone
-repository has not received that local patch yet.
-When updating it, I copy only the skill instructions, template, agent metadata, runner guide, scripts and
-sanitized fixtures, then run the copied suite. Repository metadata, local settings and run logs are not
-part of the snapshot.
+The runner originated in [BT-agent-handoff](https://github.com/delimka/BT-agent-handoff), based on commit
+[`00c6c3a`](https://github.com/delimka/BT-agent-handoff/commit/00c6c3a). This copy adds the local
+failure-classification fix and the module split. An ordinary error after a quota stop request must remain
+an error rather than trigger provider fallback; that regression stays covered through the refactor.
+The standalone repository has not received these local changes yet.
+
+Updates from the standalone repository need a reviewed integration rather than overwriting this package
+with the old monolithic script. A distribution includes the skill instructions, template, agent metadata,
+runner guide, entry scripts, complete `scripts/agent_handoff/` package and sanitized fixtures. Repository
+metadata, local settings and run logs are not part of it. I run the distributed copy's tests after changes.
 
 The next architectural changes are specified in the [roadmap](../../ROADMAP.md). They will add one task
 engine used by the CLI and, later, MCP tools rather than separate implementations of the same rules.

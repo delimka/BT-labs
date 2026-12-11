@@ -11,14 +11,16 @@ runner for handing a task between providers. The apps live in their own reposito
 
 | What to inspect | Where |
 |---|---|
-| Executable orchestration code | [Runner](.agents/skills/agent-handoff/scripts/run_task.py) and [tests](.agents/skills/agent-handoff/scripts/test_run_task.py) |
+| Executable orchestration code | [Entry point](.agents/skills/agent-handoff/scripts/run_task.py), [task workflow](.agents/skills/agent-handoff/scripts/agent_handoff/application.py) and [tests](.agents/skills/agent-handoff/scripts/test_run_task.py) |
 | Architecture and permission boundaries | [How the pieces fit together](docs/engineering/ARCHITECTURE.md) |
 | Current evidence and limitations | [Engineering status](docs/engineering/STATUS.md) |
 | The next five engineering steps | [Roadmap](ROADMAP.md) |
 | A real defect and recovery story | [Case study](CASE_STUDY.md) |
 
-The runner is also maintained as [BT-agent-handoff](https://github.com/delimka/BT-agent-handoff). This repo
-includes a snapshot so its code and tests can be inspected together with the agent instructions.
+The runner originated in [BT-agent-handoff](https://github.com/delimka/BT-agent-handoff). This repo includes
+the implementation alongside the agent instructions, with a local failure-classification fix and modules
+for the CLI, task workflow, providers, processes, quota handling and file state. Those local changes have
+not yet been ported to the standalone repository.
 
 ## How the studio works
 

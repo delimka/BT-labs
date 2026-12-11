@@ -8,15 +8,16 @@ Updated: 2026-12-11. I use this page to separate implemented behavior from plann
 |---|---|---|
 | Agent roles and engineering skills | [Roles](../../.claude/agents/), [skills](../../.agents/skills/) and [case study](../../CASE_STUDY.md) | Roles are instructions coordinated through sessions; automatic role scheduling is planned |
 | Claude Code / Codex task runner | [Python source](../../.agents/skills/agent-handoff/scripts/run_task.py) | Starts CLI sessions; does not attach to existing editor chats |
+| Modular runtime | [Module ownership and dependencies](ARCHITECTURE.md) | CLI, workflow, provider access, processes, quota, terminal events and file state have separate owners; behavior and launch commands are preserved |
 | Quota-aware provider selection and handoff | Threshold monitoring, terminal-error classification and provider ordering in the runner | A real quota-triggered automatic account-to-account switch remains unverified |
 | Checkpoints and approval-status handling | Atomic state writes, task status allowlist and fake-CLI regression tests | Narrative handoff still depends on the agent; state checks do not replace CLI/OS permissions |
 | Process lifecycle handling | Timeout/grace handling and process-tree termination tests | Only runner-owned child processes; normal OS permission checks still apply |
 | Real continuation by another provider | [Case study](../../CASE_STUDY.md) | I started the replacement session by hand; this was not automatic failover |
 
-The runner snapshot starts from maintained
-[BT-agent-handoff commit `00c6c3a`](https://github.com/delimka/BT-agent-handoff/commit/00c6c3a), with a local
-failure-classification fix and regression test described below. The other seven package files match that
-source. The local patch has not yet been applied to the standalone repository.
+The runner originated from
+[BT-agent-handoff commit `00c6c3a`](https://github.com/delimka/BT-agent-handoff/commit/00c6c3a). This copy adds
+the failure-classification fix described below and a module split. The standalone repository has not yet
+received those local changes. Its original snapshot parity does not describe the current modular layout.
 
 ## Validation recorded on 2026-12-11
 
@@ -46,6 +47,12 @@ terminal failures.
 
 **The patched suite passed all 59 tests on Windows / Python 3.11.0**, using the command above with normal
 local process permissions. The targeted regression failed before the fix and passed afterward.
+
+After the module split, **all 60 tests passed on Windows / Python 3.11.0**. All 59 original tests retain
+their assertions; the added test copies the complete skill, initializes a workspace and exercises fake
+provider fallback from another working directory. CLI help is unchanged from the pre-refactor entry
+point. The 33 original functions each have one owner; only the initialization template's relative path
+needed adjustment after moving its module. Imports are acyclic and no runtime dependency was added.
 
 The [GitHub Actions workflow](../../.github/workflows/runner-tests.yml) runs the copied suite on Windows /
 Python 3.10 and Ubuntu / Python 3.13 without model calls. Its actual run results are visible under

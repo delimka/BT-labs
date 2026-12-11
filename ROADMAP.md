@@ -9,6 +9,10 @@ The current implementation and its verification limits are in [Engineering statu
 
 ## Sequence
 
+The preparation step is a modular runtime: a small entry script with separate CLI, application, provider,
+process, state, quota and terminal-event modules. This keeps the current behavior while giving the phases
+below clear implementation owners. See the [architecture](docs/engineering/ARCHITECTURE.md).
+
 | Phase | Deliverable | Depends on | Status |
 |---|---|---|---|
 | 1 | Runner-owned verification gate | Current runner | Planned |
