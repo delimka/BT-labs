@@ -17,10 +17,9 @@ runner for handing a task between providers. The apps live in their own reposito
 | The next five engineering steps | [Roadmap](ROADMAP.md) |
 | A real defect and recovery story | [Case study](CASE_STUDY.md) |
 
-The runner is also maintained in [BT-agent-handoff](https://github.com/delimka/BT-agent-handoff). Its
-[modular version](https://github.com/delimka/BT-agent-handoff/commit/178f590) shares the runtime and tests
-with this copy: CLI, task workflow, providers, processes, quota handling and file state. The ordinary-failure
-classification fix is included in both repositories.
+Runtime code lives in [BT-agent-runtime](https://github.com/delimka/BT-agent-runtime). BT Labs uses a
+commit-pinned copy; it owns the studio roles, app work and review policy. The
+[repository boundary](docs/engineering/REPOSITORIES.md) explains what changes where and how to update the copy.
 
 ## How the studio works
 

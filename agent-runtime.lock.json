@@ -1,0 +1,24 @@
+{
+  "commit": "6828dbcfb8acfdd76114ec3bbde8470f4dd70d74",
+  "files": {
+    "SKILL.md": "c87c2c913c00e1e8c2387727cd9e881d8df7d484943a589280150331c42728ef",
+    "agents/openai.yaml": "8f443ad425ac0f0754d99b2d393b8a9437d786fec60c34dc329d9d77ad158476",
+    "assets/HANDOFF.md": "d37f50e7708f7112c80be2929ba33dd891765af5b31299f7783910c78c08c528",
+    "references/runner.md": "9a30d965cca1de37ee4adebe22c3fffcee74817ae3c0481950afdec9bfd3665b",
+    "scripts/agent_handoff/__init__.py": "a817bbacc943785fd109daffadc77b6767dca29579d905e3994dc87fbb41124d",
+    "scripts/agent_handoff/application.py": "0dec1dd21fb083134ec4b35474d87744aa33574e36e20f62b054490284ee3d3c",
+    "scripts/agent_handoff/cli.py": "a6fc2d4adf376ec21441b97bcff0301e4f11f94c1bf04169fea8bd6db18746f6",
+    "scripts/agent_handoff/events.py": "f297b02d010aa386bb7426483639284a47e20d1ad2c0caffef795b25354785f8",
+    "scripts/agent_handoff/processes.py": "92e4f4d450d1d6200ec3766d2e2cf62522bb010ac643d2a7f8a011a58fffbd9f",
+    "scripts/agent_handoff/providers.py": "45b7f60adc59f36752b8ea9c866eed21340ce93b87f62c30cfe2ae71f2d0a762",
+    "scripts/agent_handoff/quota.py": "58facb9da10a19320ce8363b41cbb7a72f703afae093569aed6d38a725da9cd2",
+    "scripts/agent_handoff/state.py": "112571ee0dcc828c1a03f3d804d8954a23195a32097dfeacdb54df269e724a33",
+    "scripts/fixtures/claude-stream.jsonl": "d75a07b6ee743c289016f5303f574d19a9f923d866d256b8a7b5cba95c8c67c1",
+    "scripts/fixtures/codex-rollout.jsonl": "49ee72375e591fdc341163cd959d0b60784fcf23fe1dc775401c229ff033f28e",
+    "scripts/run_task.ps1": "b46fa6d7c46297718d159bad4681aa872ff889695db631de44b211e9b34b39f5",
+    "scripts/run_task.py": "f6c359e97224f58e3e93674b360fe9f4ac7d4a1d8ff733e00f63445c55652a55",
+    "scripts/test_run_task.py": "046022756ffbcba7a735bf87cecc4555a8b9f6e1e20bf89d5f33fa764bd1bd6d"
+  },
+  "repository": "https://github.com/delimka/BT-agent-runtime",
+  "schema_version": 1
+}

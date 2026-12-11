@@ -72,9 +72,9 @@ only when the code it describes no longer exists.
   are still tracked overwrites them, and merging the untracking commit deletes them from disk. Restore from
   history and diff afterwards. Uncommitted edits in such files are lost from Git; agent transcripts may have them.
 
-- When a public repository includes a snapshot of another maintained first-party package, record its source
-  commit, compare the copied files and run the copied suite before publishing. The studio runner snapshot
-  had fallen behind its quota-threshold implementation while the public rules already described it.
+- BT-agent-runtime is the source of runtime code; do not fix its studio snapshot independently. Adopt a
+  reviewed commit with `scripts/sync_agent_runtime.py`, commit the lock and snapshot together, and record
+  checks actually run. Independent copies previously diverged and left the standalone runner behind.
 
 - A quota stop request is not evidence that a later failure was caused by quota. Preserve ordinary terminal
   errors; switch only for an explicit quota outcome, a cooperative quota checkpoint or a runner-initiated

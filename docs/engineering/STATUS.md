@@ -14,11 +14,12 @@ Updated: 2026-12-11. I use this page to separate implemented behavior from plann
 | Process lifecycle handling | Timeout/grace handling and process-tree termination tests | Only runner-owned child processes; normal OS permission checks still apply |
 | Real continuation by another provider | [Case study](../../CASE_STUDY.md) | I started the replacement session by hand; this was not automatic failover |
 
-The runner originated from
-[BT-agent-handoff commit `00c6c3a`](https://github.com/delimka/BT-agent-handoff/commit/00c6c3a). The
-failure-classification fix described below and the module split are now shared with standalone
-[`178f590`](https://github.com/delimka/BT-agent-handoff/commit/178f590); all 17 shared package files match
-that committed version. The standalone README and studio documentation serve their respective repositories.
+[BT-agent-runtime](https://github.com/delimka/BT-agent-runtime) owns runtime development. The studio
+consumes a pinned package recorded in [agent-runtime.lock.json](../../agent-runtime.lock.json).
+Use the [one-way sync procedure](REPOSITORIES.md) for updates; runtime fixes start upstream.
+
+This update changes repository ownership, naming, sync tooling and backlog. The Verification Engine is
+still planned. Test suites were not run for this update; the results below describe earlier runtime code.
 
 ## Validation recorded on 2026-12-11
 

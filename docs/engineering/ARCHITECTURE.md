@@ -65,17 +65,13 @@ outside its scope.
 
 ## Source ownership
 
-The runner originated in [BT-agent-handoff](https://github.com/delimka/BT-agent-handoff), based on commit
-[`00c6c3a`](https://github.com/delimka/BT-agent-handoff/commit/00c6c3a). The failure-classification fix and
-module split developed here are also included in standalone
-[`178f590`](https://github.com/delimka/BT-agent-handoff/commit/178f590). All 17 shared package files match
-that committed version. An ordinary error after a quota stop request must remain an error rather than
-trigger provider fallback; that regression stays covered through the refactor.
+[BT-agent-runtime](https://github.com/delimka/BT-agent-runtime) is the source of runtime code.
+The studio keeps a commit-pinned copy under `.agents/skills/agent-handoff/`; the
+[lock file](../../agent-runtime.lock.json) records its source and file hashes.
 
-Updates between the repositories need a reviewed integration and package comparison. A distribution
-includes the skill instructions, template, agent metadata,
-runner guide, entry scripts, complete `scripts/agent_handoff/` package and sanitized fixtures. Repository
-metadata, local settings and run logs are not part of it. I run the distributed copy's tests after changes.
+Use [scripts/sync_agent_runtime.py](../../scripts/sync_agent_runtime.py) to adopt a reviewed runtime commit.
+It reads committed package files and checks local modifications before writing. Do not maintain a second
+runtime implementation here. See [repository ownership](REPOSITORIES.md) for the update procedure.
 
-The next architectural changes are specified in the [roadmap](../../ROADMAP.md). They will add one task
-engine used by the CLI and, later, MCP tools rather than separate implementations of the same rules.
+The runtime [roadmap](https://github.com/delimka/BT-agent-runtime/blob/main/ROADMAP.md) owns verification,
+recovery and the future MCP server. The [studio roadmap](../../ROADMAP.md) owns role policy and integration.

@@ -21,6 +21,13 @@ without adding paid services.
   repository (`docs/`, `ideas/`, `products/`, `approvals/`). Read them when present.
 - Each app lives in its own repository. This repository holds the studio's operating rules.
 
+## Runtime ownership
+
+`BT-agent-runtime` owns reusable runtime code. Make runtime changes there first. The copy in
+`.agents/skills/agent-handoff/` is managed by `scripts/sync_agent_runtime.py` and `agent-runtime.lock.json`;
+do not edit it independently. BT Labs owns studio roles, app work and runtime adoption.
+See `docs/engineering/REPOSITORIES.md` and `ROADMAP.md` for the split and next tasks.
+
 ## Non-negotiable rules
 
 1. Do not add paid services, paid APIs, paid libraries or metered AI calls. Anything that costs money needs
