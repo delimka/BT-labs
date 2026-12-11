@@ -71,6 +71,14 @@ only when the code it describes no longer exists.
   are still tracked overwrites them, and merging the untracking commit deletes them from disk. Restore from
   history and diff afterwards. Uncommitted edits in such files are lost from Git; agent transcripts may have them.
 
+- When a public repository includes a snapshot of another maintained first-party package, record its source
+  commit, compare the copied files and run the copied suite before publishing. The studio runner snapshot
+  had fallen behind its quota-threshold implementation while the public rules already described it.
+
+- A quota stop request is not evidence that a later failure was caused by quota. Preserve ordinary terminal
+  errors; switch only for an explicit quota outcome, a cooperative quota checkpoint or a runner-initiated
+  grace termination. Test a permission failure after the stop request, not only before it.
+
 ## Mobile billing and releases
 
 - Every purchase outcome (purchased, pending, unknown state, error) must clear the UI busy state. Pending is a

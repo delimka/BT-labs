@@ -15,7 +15,10 @@ project state and run logs outside a distributed skill package.
 
 For automatic Claude/Codex fallback, read [references/runner.md](references/runner.md) and use
 `scripts/run_task.py`. It runs installed CLIs, requires subscription authentication, preserves permission
-checks, and tries each provider at most once. Switch only after a provider quota failure. Ordinary build,
+checks, and tries each provider at most once. It switches when a provider's reported usage reaches a threshold
+(default 85% of the 5-hour or weekly window) after the agent checkpoints and sets `waiting_for_quota`, and
+after a provider quota failure. In a session started by hand, do the same yourself: when usage nears the
+limit, finish the current step, update the handoff, set `waiting_for_quota` and stop. Ordinary build,
 authentication, permission and network failures require diagnosis rather than another agent retrying them.
 
 Update the narrative sections of the shared document; leave its generated `agent-run` block to the runner.
@@ -25,11 +28,12 @@ Never report a previous agent's test result as a test you ran yourself.
 The runner does not attach to an already open interactive terminal. Start a task through it to enable
 automatic fallback. Manual continuation uses the same documents.
 
-The folder is the reusable package: instructions, template, runner and tests. To package it:
+This folder is the whole skill: instructions, template, runner and tests. Never write project state, run
+logs, local runner settings or credentials into it. If you copy or archive it for someone else:
 
 1. Delete `scripts/__pycache__/` and any `*.pyc` file. Compiled caches embed the absolute path of the
    machine that ran the tests. Run the tests with `python -B` to avoid creating them.
-2. Archive only `SKILL.md`, `agents/`, `assets/`, `references/` and `scripts/*.py`/`scripts/*.ps1`. Exclude
-   `__pycache__`, `*.pyc`, customer handoffs, tasks, run logs, local runner settings, CLI account configuration
-   and credentials.
-3. List the archive and search it for usernames, home-directory paths and email addresses before sharing.
+2. Include only `SKILL.md`, `agents/`, `assets/`, `references/`, `scripts/*.py`, `scripts/*.ps1`,
+   `scripts/fixtures/` and the
+   repository's top-level documentation and license.
+3. Search the result for usernames, home-directory paths and email addresses before sharing.
