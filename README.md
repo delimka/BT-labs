@@ -1,13 +1,30 @@
 # BT Labs
 
-BT Labs is a small software studio where the "employees" are AI agents and I'm the owner CEO and founder.
+I'm building BT Labs, a software studio where I use Claude Code and Codex to research, build and test Android
+apps. I set the direction, review the results and make the release decisions. AI agents do much of the
+implementation; I keep their tasks, checks and handoffs in files so the work can survive a session ending.
 
-This repo is the front page of the studio. The apps themselves live in their own repositories.
+This repository contains the operating system for that work: agent roles, reusable skills and a Python
+runner for handing a task between providers. The apps live in their own repositories.
+
+## Start here
+
+| What to inspect | Where |
+|---|---|
+| Executable orchestration code | [Runner](.agents/skills/agent-handoff/scripts/run_task.py) and [tests](.agents/skills/agent-handoff/scripts/test_run_task.py) |
+| Architecture and permission boundaries | [How the pieces fit together](docs/engineering/ARCHITECTURE.md) |
+| Current evidence and limitations | [Engineering status](docs/engineering/STATUS.md) |
+| The next five engineering steps | [Roadmap](ROADMAP.md) |
+| A real defect and recovery story | [Case study](CASE_STUDY.md) |
+
+The runner is also maintained as [BT-agent-handoff](https://github.com/delimka/BT-agent-handoff). This repo
+includes a snapshot so its code and tests can be inspected together with the agent instructions.
 
 ## How the studio works
 
-I talk to one agent, the CTO. The CTO picks the next task, hands it to the right specialist, checks what
-comes back and asks me when a decision is mine to make.
+I work through a CTO role in the main session. It coordinates specialist roles, checks their results and
+brings decisions back to me. These roles are agent instructions. The full sequence below is a working
+process I supervise; automatic role scheduling is planned in the roadmap.
 
 ```
 Researcher ──► idea card ──► [I approve the idea]
@@ -51,10 +68,11 @@ The studio currently has skills for:
 - **Security review**: a checklist grouped by OWASP MASVS, starting from the merged Android manifest.
 - **Store release**: from a working build to a Google Play submission that won't get rejected.
 - **Debugging**, **performance**, **accessibility**, **code review and git**.
-- **Agent handoff**: a shared state document plus a small runner. When Claude Code hits its usage limit
-  in the middle of a task, the runner hands the same task to Codex CLI (or the other way round), using the
-  subscriptions I already have, no paid API keys. It's also its own repo:
-  [agent-handoff](https://github.com/delimka/BT-agent-handoff).
+- **Agent handoff**: shared task state and a Python runner. It starts Claude Code or Codex CLI, watches
+  reported usage and can move a task to the other provider at a configured threshold or a terminal quota
+  failure. It preserves approval stops and does not switch on an ordinary build or network failure.
+  Process behavior is covered by fake-CLI tests; a fully automatic switch on a real exhausted quota is
+  still unverified.
 
 I didn't write all of this from scratch. A researcher agent went through popular open-source skill
 collections (Expo's own, obra/superpowers, Google's android/skills, Callstack and a few more), checked
@@ -70,22 +88,32 @@ If you want to see how a real task went from start to finish, read the [case stu
 
 ## What it has actually done so far
 
-Honest status, no marketing:
+- **Task handoff.** I have continued real development with another provider after starting its session by
+  hand. The task files preserved the context. That is separate from the runner's automated fallback.
+- **Runner implementation.** Subscription-login checks, structured quota parsing, threshold monitoring,
+  process-tree termination, atomic checkpoints and approval-status handling are implemented. The
+  [status page](docs/engineering/STATUS.md) records the current validation and its limits.
+- **QA feedback.** Review found a pending-payment UI freeze in the
+  [Expo starter](https://github.com/delimka/bt-expo-starter) and a status-handling bug that could bypass an
+  approval stop in the runner. Both led to fixes and regression tests; the case study explains them.
+- **Android foundation.** The starter contains SQLite migrations, consent-gated ads, Play Billing and a
+  local signed-build setup. Emulator checks have exercised consent and persistence. A real Play purchase
+  remains unverified.
 
-- **Idea research.** The researcher went through ten app ideas, checked the competition on Google Play and
-  scored each one. None scored high enough, so nothing went to me for approval. Turns out "no app does
-  this" is almost never true. That's the system working as intended.
-- **[Expo starter app](https://github.com/delimka/bt-expo-starter).** A reusable template every future app starts from: SQLite with migrations, AdMob
-  that only loads after the user gives consent (Google UMP), a "Pro" one-time purchase that removes ads,
-  and a signed release build on Windows. It's checked on an emulator: consent form, test ad, data
-  surviving a restart. A real purchase isn't verified yet because that needs a Play Console product.
-- **QA earned its keep.** It sent the starter back because a pending payment could freeze the Pro buttons,
-  and the handoff runner back because a fallback could skip one of my approval gates. Both are fixed now
-  and covered by regression tests.
-- **Claude ⇄ Codex handoff.** The runner and its tests are done. A real switch between the two accounts
-  hasn't been tested yet.
+The system is used in my own projects. I have not established adoption by an external team or measured a
+business time-saving claim. An original app has not shipped to Google Play yet.
 
-First app in the store: not yet. That's the next milestone.
+## Run the runner tests
+
+Requires Python 3.10+ and Git. The tests use fake local CLIs; no model calls, accounts or API keys are needed.
+
+```sh
+python -B -m unittest discover -s .agents/skills/agent-handoff/scripts -p "test_*.py"
+```
+
+For real task execution, install and sign in to Claude Code and Codex CLI with subscription accounts, then
+follow the [runner guide](.agents/skills/agent-handoff/references/runner.md). The root `run-task.ps1` is a
+Windows convenience wrapper. It manages only the CLI processes it starts, not existing editor chats.
 
 ## Stack
 
@@ -107,6 +135,9 @@ First app in the store: not yet. That's the next milestone.
 | [docs/process/](docs/process), [docs/templates/](docs/templates), [docs/playbooks/](docs/playbooks) | How ideas, approvals and handoffs work, plus the templates agents fill in |
 | [run-task.ps1](run-task.ps1) | Starts a task with the Claude ⇄ Codex fallback |
 | [CASE_STUDY.md](CASE_STUDY.md) | One task, start to finish |
+| [ROADMAP.md](ROADMAP.md) | Planned agent-engineering work, dependencies and completion checks |
+| [docs/engineering/](docs/engineering/) | Public architecture and evidence |
 
-Not here: budget, roadmap, decision log, idea cards, product task files and my approvals. Those stay on my
-machine.
+Public documentation is allowlisted in Git. Company budgets, internal product plans, live task handoffs,
+approval records, credentials, personal notes and raw run logs stay local. The public engineering roadmap
+is separate from those internal plans.

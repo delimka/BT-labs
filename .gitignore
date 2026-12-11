@@ -1,6 +1,7 @@
 # Private company information (kept locally, never published).
-# Public: docs/process (except public-writing.md), docs/templates, docs/playbooks, docs/tech.
+# Public: reviewed engineering docs, process (except public-writing.md), templates, playbooks and tech.
 /docs/*
+!/docs/engineering/
 !/docs/process/
 !/docs/templates/
 !/docs/playbooks/
@@ -37,6 +38,11 @@ credentials.json
 
 # Local agent settings
 .claude/settings.local.json
+.codex/
+.aws/
+.agent-runs/
+agent-runner.local.json
+.worktrees/
 
 # OS / editor
 .DS_Store
