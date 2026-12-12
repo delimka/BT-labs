@@ -1,6 +1,6 @@
 # Engineering status
 
-Updated: 2026-12-11. I use this page to separate implemented behavior from planned work and live verification.
+Updated: 2026-12-12. I use this page to separate implemented behavior from planned work and live verification.
 
 ## Implemented
 
@@ -9,7 +9,7 @@ Updated: 2026-12-11. I use this page to separate implemented behavior from plann
 | Agent roles and engineering skills | [Roles](../../.claude/agents/), [skills](../../.agents/skills/) and [case study](../../CASE_STUDY.md) | Roles are instructions coordinated through sessions; automatic role scheduling is planned |
 | Claude Code / Codex task runner | [TypeScript source](../../.agents/skills/agent-handoff/src/run-task.ts) | Starts CLI sessions; does not attach to existing editor chats |
 | Modular runtime | [Module ownership and dependencies](ARCHITECTURE.md) | CLI, workflow, provider access, processes, quota, terminal events and file state have separate owners; behavior and launch commands are preserved |
-| Quota-aware provider selection and handoff | Threshold monitoring, terminal-error classification and provider ordering in the runner | A real quota-triggered automatic account-to-account switch remains unverified |
+| Quota-aware provider selection and handoff | Threshold monitoring, terminal-error classification and provider ordering in the runner | Successful continuation after a real automatic quota switch remains unverified |
 | Checkpoints and approval-status handling | Atomic state writes, task status allowlist and fake-CLI regression tests | Narrative handoff still depends on the agent; state checks do not replace CLI/OS permissions |
 | Process lifecycle handling | Timeout/grace handling and process-tree termination tests | Only runner-owned child processes; normal OS permission checks still apply |
 | Real continuation by another provider | [Case study](../../CASE_STUDY.md) | I started the replacement session by hand; this was not automatic failover |
@@ -35,15 +35,19 @@ an ordinary alternate-provider error; the new regressions pass with cleanup in p
 keep `workspace-write`; unsupported modes and missing capabilities stop the run before the Codex model
 starts. Automatic approval review can still refuse an action.
 
-Upstream validation: the full Node test suite passed **114 tests, 2 platform skips**, and type checking
-passed. The studio snapshot matches all 36 pinned package files; its independently run full suite also
-passed **114 tests, 2 platform skips** on the initial adoption. The first real launch exposed a CLI
-argument conflict before a model started: `--approve-for-me` cannot be combined with `--sandbox`.
-Correction `93d5cc3` uses only the auto flag (which selects workspace-write) and teaches the fake CLI
-to reject the invalid pair. The corrective regression failed four tests before the fix and passed all
-13 focused tests afterward. The final source full suite passed 114 tests with 2 skips, and type checking
-passed. The corrected snapshot matches the source; its full rerun, independent QA of the correction,
-and the real installation/local-commit retry remain pending. Work is paused at this checkpoint.
+The first real launch exposed a CLI argument conflict before a model started: `--approve-for-me` cannot
+be combined with `--sandbox`. Correction `93d5cc3` uses only the auto flag, which selects workspace-write,
+and teaches the fake CLI to reject the invalid pair. The regression failed four tests before the fix
+and passed all 13 focused tests afterward.
+
+On 2026-12-12 I reran the corrected studio snapshot: **114 tests passed, 2 platform skips**. Independent
+source QA passed with the same counts, source type checking passed, and all 36 snapshot files match the
+pinned commit. A real subscription-backed Codex 0.177.3 run in auto mode installed a pinned dependency,
+passed the app checks and made a local task-branch commit. Automatic approval review allowed the install,
+build-cache writes and local Git operations without rejection. The app's 223 tests and both TypeScript
+checks passed again in the parent session. Its merged Android release manifest was generated and checked;
+no exact-alarm or advertising permissions were present. The app task remains in progress. Successful
+continuation after a real quota switch and notification delivery remain unverified.
 
 ## TypeScript runtime adoption (2026-12-11)
 
