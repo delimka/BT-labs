@@ -141,6 +141,4 @@ Windows convenience wrapper. It manages only the CLI processes it starts, not ex
 | [ROADMAP.md](ROADMAP.md) | Planned agent-engineering work, dependencies and completion checks |
 | [docs/engineering/](docs/engineering/) | Public architecture and evidence |
 
-Public documentation is allowlisted in Git. Company budgets, internal product plans, live task handoffs,
-approval records, credentials, personal notes and raw run logs stay local. The public engineering roadmap
-is separate from those internal plans.
+
