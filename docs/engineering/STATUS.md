@@ -1,6 +1,6 @@
 # Engineering status
 
-Updated: 2026-12-11. I use this page to separate implemented behavior from planned work and live verification.
+Updated: 2026-12-12. I use this page to separate implemented behavior from planned work and live verification.
 
 ## Implemented
 
@@ -9,7 +9,7 @@ Updated: 2026-12-11. I use this page to separate implemented behavior from plann
 | Agent roles and engineering skills | [Roles](../../.claude/agents/), [skills](../../.agents/skills/) and [case study](../../CASE_STUDY.md) | Roles are instructions coordinated through sessions; automatic role scheduling is planned |
 | Claude Code / Codex task runner | [TypeScript source](../../.agents/skills/agent-handoff/src/run-task.ts) | Starts CLI sessions; does not attach to existing editor chats |
 | Modular runtime | [Module ownership and dependencies](ARCHITECTURE.md) | CLI, workflow, provider access, processes, quota, terminal events and file state have separate owners; behavior and launch commands are preserved |
-| Quota-aware provider selection and handoff | Threshold monitoring, terminal-error classification and provider ordering in the runner | A real quota-triggered automatic account-to-account switch remains unverified |
+| Quota-aware provider selection and handoff | Threshold monitoring, terminal-error classification and provider ordering in the runner | Successful continuation after a real automatic quota switch remains unverified |
 | Checkpoints and approval-status handling | Atomic state writes, task status allowlist and fake-CLI regression tests | Narrative handoff still depends on the agent; state checks do not replace CLI/OS permissions |
 | Process lifecycle handling | Timeout/grace handling and process-tree termination tests | Only runner-owned child processes; normal OS permission checks still apply |
 | Real continuation by another provider | [Case study](../../CASE_STUDY.md) | I started the replacement session by hand; this was not automatic failover |
@@ -19,10 +19,35 @@ Updated: 2026-12-11. I use this page to separate implemented behavior from plann
 consumes a pinned package recorded in [agent-runtime.lock.json](../../agent-runtime.lock.json).
 Use the [one-way sync procedure](REPOSITORIES.md) for updates; runtime fixes start upstream.
 
-The runtime is pinned at `659094a055fc3a5e63e531d3d482465556f85bef`: the same runner and verification,
-ported to TypeScript (runtime T001-T003). Node.js 22.18+ runs it directly; Python is no longer needed to run
+The runtime is pinned at `93d5cc3fc2b12382db4c4f1f4caecc3e131fa020`: the TypeScript runner and verification,
+with isolated quota stop requests and opt-in Codex automatic approval review. Node.js 22.18+ runs it directly; Python is no longer needed to run
 or test it. The sync script selects `src/`, `test/` and `package.json` (36 files) and still recognizes the old
 Python layout so the update could delete it.
+
+## Quota isolation and Codex approval review (2026-12-11)
+
+Each provider attempt clears the previous attempt's quota stop file before starting. Fake providers that
+obey the prompt's stop-file path reproduced false exit 75 outcomes in both fallback directions and after
+an ordinary alternate-provider error; the new regressions pass with cleanup in place.
+
+`--codex-mode auto` (also `codex_mode` in private settings and `-CodexMode` in PowerShell) adds
+`--approve-for-me` after checking the installed CLI's help. `sandbox` remains the default. Both modes
+keep `workspace-write`; unsupported modes and missing capabilities stop the run before the Codex model
+starts. Automatic approval review can still refuse an action.
+
+The first real launch exposed a CLI argument conflict before a model started: `--approve-for-me` cannot
+be combined with `--sandbox`. Correction `93d5cc3` uses only the auto flag, which selects workspace-write,
+and teaches the fake CLI to reject the invalid pair. The regression failed four tests before the fix
+and passed all 13 focused tests afterward.
+
+On 2026-12-12 I reran the corrected studio snapshot: **114 tests passed, 2 platform skips**. Independent
+source QA passed with the same counts, source type checking passed, and all 36 snapshot files match the
+pinned commit. A real subscription-backed Codex 0.177.3 run in auto mode installed a pinned dependency,
+passed the app checks and made a local task-branch commit. Automatic approval review allowed the install,
+build-cache writes and local Git operations without rejection. The app's 223 tests and both TypeScript
+checks passed again in the parent session. Its merged Android release manifest was generated and checked;
+no exact-alarm or advertising permissions were present. The app task remains in progress. Successful
+continuation after a real quota switch and notification delivery remain unverified.
 
 ## TypeScript runtime adoption (2026-12-11)
 

@@ -81,6 +81,30 @@ only when the code it describes no longer exists.
   errors; switch only for an explicit quota outcome, a cooperative quota checkpoint or a runner-initiated
   grace termination. Test a permission failure after the stop request, not only before it.
 
+- Quota stop files belong to one provider attempt. Clear the previous marker before launching the next
+  attempt, or use distinct paths in its prompt and watcher. A shared stale marker made a fresh provider
+  stop immediately and falsely report that both subscriptions were exhausted. Applies to provider fallback.
+
+- Check the complete CLI argument combination against the installed executable, then encode its refusal
+  rules in fake CLIs. Individual help options do not prove they compose: Codex refuses `--sandbox` with
+  `--approve-for-me`, which selects workspace-write itself. Applies to provider invocation changes.
+
+- Open child-process output files in write mode, not append mode, on Windows. Git hooks run by MSYS `sh`
+  wrote nothing to an append-only handle, so a failing hook's message vanished from the broker log. Applies to
+  any runner that captures child output to a file.
+
+- Pass values through Windows PowerShell npm shims without double quotes, and never as a bare `-`. PowerShell
+  5.1 strips embedded double quotes (`key="v"` arrives as `key=v`) and `-File` refuses a lone `-` argument.
+  Use TOML literal strings (`'...'`) for Codex `-c` values. Applies to provider invocation on Windows.
+
+- Test a CLI launch path through the runner's real spawn options, not a separate `spawnSync`. Windows
+  PowerShell 5.1 started with `detached: true` (no console) exits 0 without running its script, so the npm
+  shim test passed while the runner could never start Codex through the shim. Applies to process launching.
+
+- Before running a tool outside the sandbox, check every input it will read or fetch, not only the setting
+  that enables it. A base-ref allow list for install scripts still let pnpm run agent-written root scripts and
+  fetch tarball URLs planted in the manifest and lockfile. Applies to capability brokers and owner-side tools.
+
 ## Mobile UI
 
 - Give each control a unique accessible name that starts with its visible text ("Yes, payroll payments in
