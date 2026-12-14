@@ -89,6 +89,14 @@ only when the code it describes no longer exists.
   rules in fake CLIs. Individual help options do not prove they compose: Codex refuses `--sandbox` with
   `--approve-for-me`, which selects workspace-write itself. Applies to provider invocation changes.
 
+- Open child-process output files in write mode, not append mode, on Windows. Git hooks run by MSYS `sh`
+  wrote nothing to an append-only handle, so a failing hook's message vanished from the broker log. Applies to
+  any runner that captures child output to a file.
+
+- Pass values through Windows PowerShell npm shims without double quotes, and never as a bare `-`. PowerShell
+  5.1 strips embedded double quotes (`key="v"` arrives as `key=v`) and `-File` refuses a lone `-` argument.
+  Use TOML literal strings (`'...'`) for Codex `-c` values. Applies to provider invocation on Windows.
+
 ## Mobile UI
 
 - Give each control a unique accessible name that starts with its visible text ("Yes, payroll payments in
