@@ -5,8 +5,6 @@ web applications, and to draft the business side too: proposals, documents, outr
 review the results and make the release decisions. AI agents do much of the work; I keep their tasks, checks
 and handoffs in files so the work can survive a session ending.
 
-I started with Android apps and dropped that line in December 2026. Everything now is web.
-
 This repository is the open-source operating system for that work: agent roles, reusable skills and a
 TypeScript runner for handing a task between providers. Products live in their own repositories. Client
 data, deals and documents never go in here.
