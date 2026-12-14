@@ -97,6 +97,14 @@ only when the code it describes no longer exists.
   5.1 strips embedded double quotes (`key="v"` arrives as `key=v`) and `-File` refuses a lone `-` argument.
   Use TOML literal strings (`'...'`) for Codex `-c` values. Applies to provider invocation on Windows.
 
+- Test a CLI launch path through the runner's real spawn options, not a separate `spawnSync`. Windows
+  PowerShell 5.1 started with `detached: true` (no console) exits 0 without running its script, so the npm
+  shim test passed while the runner could never start Codex through the shim. Applies to process launching.
+
+- Before running a tool outside the sandbox, check every input it will read or fetch, not only the setting
+  that enables it. A base-ref allow list for install scripts still let pnpm run agent-written root scripts and
+  fetch tarball URLs planted in the manifest and lockfile. Applies to capability brokers and owner-side tools.
+
 ## Mobile UI
 
 - Give each control a unique accessible name that starts with its visible text ("Yes, payroll payments in
