@@ -90,6 +90,13 @@ only when the code it describes no longer exists.
   summarising web-fetch tool. That tool paraphrased provisions, cut a 4 MB act at about 330k characters and
   returned a Lithuanian text for an English URL, so the legal role read and cited text that was not there.
 
+- Set timestamps that the database compares (`finished_at >= started_at`) with the database clock (`now()`), not
+  the host's `new Date()`. The host clock ran behind the Docker database's, so a check constraint rejected a run
+  finished on the host. Applies to every table with time-order checks.
+- Set environment variables in pnpm scripts as `NAME=value cmd` only with `shellEmulator: true` in
+  `pnpm-workspace.yaml`; Windows cmd otherwise fails the script. Tools that read an opt-out once at start-up
+  (Next.js telemetry) must get it from the script, not from their config file. Applies to every web product.
+
 ## UI
 
 - Give each repeated control a unique accessible name that starts with its visible text ("Yes, payroll
