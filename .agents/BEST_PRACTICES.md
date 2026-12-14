@@ -86,6 +86,10 @@ only when the code it describes no longer exists.
   fetch tarball URLs planted in the manifest and lockfile. Applies to any tool that runs agent-written input
   with more rights than the agent has.
 
+- Quote laws and other official texts from the local cache (`scripts/law_cache.py --section`), never from a
+  summarising web-fetch tool. That tool paraphrased provisions, cut a 4 MB act at about 330k characters and
+  returned a Lithuanian text for an English URL, so the legal role read and cited text that was not there.
+
 ## UI
 
 - Give each repeated control a unique accessible name that starts with its visible text ("Yes, payroll
