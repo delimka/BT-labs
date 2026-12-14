@@ -70,7 +70,7 @@ only when the code it describes no longer exists.
   `--approve-for-me`, which selects workspace-write itself. Applies to provider invocation changes.
 
 - Open child-process output files in write mode, not append mode, on Windows. Git hooks run by MSYS `sh`
-  wrote nothing to an append-only handle, so a failing hook's message vanished from the broker log. Applies to
+  wrote nothing to an append-only handle, so a failing hook's message vanished from the runner's log. Applies to
   any runner that captures child output to a file.
 
 - Pass values through Windows PowerShell npm shims without double quotes, and never as a bare `-`. PowerShell
@@ -83,7 +83,8 @@ only when the code it describes no longer exists.
 
 - Before running a tool outside the sandbox, check every input it will read or fetch, not only the setting
   that enables it. A base-ref allow list for install scripts still let pnpm run agent-written root scripts and
-  fetch tarball URLs planted in the manifest and lockfile. Applies to capability brokers and owner-side tools.
+  fetch tarball URLs planted in the manifest and lockfile. Applies to any tool that runs agent-written input
+  with more rights than the agent has.
 
 ## UI
 
