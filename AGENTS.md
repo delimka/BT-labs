@@ -118,6 +118,7 @@ Read only the relevant skill(s):
 - Privacy policy, cookies, contract review, consumer and marketing law: `.agents/skills/legal/SKILL.md`
 - Lead research, contact basis and outreach drafts: `.agents/skills/sales/SKILL.md`
 - Invoices, e-invoices, receivables and record retention: `.agents/skills/finance/SKILL.md`
+- Proposals, agreements, reports, DOCX and PDF files: `.agents/skills/documents/SKILL.md`
 - Official legal texts (local cache): `python -B scripts/law_cache.py --section <id> "<provision>"`
 - Shared handoff and Claude/Codex fallback: `.agents/skills/agent-handoff/SKILL.md`
 
