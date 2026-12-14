@@ -1,0 +1,10 @@
+{
+  "kehtivId" : 130062026129,
+  "grupiId" : 1,
+  "aktiParameetrid" : {
+    "kehtivuseAlgus" : "2026-09-30T21:00:00Z",
+    "kehtivuseLopp" : "2026-12-30T22:00:00Z",
+    "pealkiri" : "Käibemaksuseadus"
+  },
+  "aktiStaatus" : "KEHTIV"
+}

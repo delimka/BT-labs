@@ -14,6 +14,8 @@
 /clients/
 /documents/
 /finance/
+# Cached copies of official legal texts (scripts/law_cache.py)
+/knowledge/
 
 # Python caches embed local paths
 __pycache__/
