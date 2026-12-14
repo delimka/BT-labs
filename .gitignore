@@ -10,6 +10,10 @@
 /ideas/
 /products/
 /approvals/
+# Client, deal, document and finance records
+/clients/
+/documents/
+/finance/
 
 # Python caches embed local paths
 __pycache__/

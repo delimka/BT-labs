@@ -5,27 +5,29 @@ Keep this file short. Load deeper instructions only when the task requires them.
 ## Goal
 
 BT Labs is a software studio run by AI agents under an owner who approves or rejects their proposals.
-Agents research, plan, build, test and market original mobile apps.
+Agents research, plan, build, test and market original web applications, and prepare the studio's sales
+and business documents for the owner.
 
-Current objective: ship the first original Android app to Google Play and earn its first revenue,
-without adding paid services.
+Current objective: run the studio's own engineering, sales and document work through agents and earn its
+first revenue from web and AI automation work, without adding paid services.
 
 ## Layout
 
-- `.claude/agents/`: role definitions (cto, researcher, product-manager, legal, designer, developer, qa-engineer,
-  ops, marketing). The main session acts as the CTO. Claude Code runs the other roles as subagents; in Codex, read
-  the role file and follow it as your instructions.
+- `.claude/agents/`: role definitions grouped by department: `management/` (cto), `product-engineering/`
+  (product-manager, designer, developer, qa-engineer, ops), `sales-marketing/` (researcher, marketing, sales),
+  `documents-legal/` (documents, legal), `finance/` (finance). The main session acts as the CTO. Claude Code
+  runs the other roles as subagents; in Codex, read the role file and follow it as your instructions.
 - `.agents/skills/`: task-specific engineering instructions.
 - `.agents/BEST_PRACTICES.md`: rules learned from real defects and owner corrections.
 - Company documentation, ideas, product plans and approvals are kept locally and are not part of this
   repository (`docs/`, `ideas/`, `products/`, `approvals/`). Read them when present.
-- Each app lives in its own repository. This repository holds the studio's operating rules.
+- Each product lives in its own repository. This repository holds the studio's operating rules.
 
 ## Runtime ownership
 
 `BT-agent-runtime` owns reusable runtime code. Make runtime changes there first. The copy in
 `.agents/skills/agent-handoff/` is managed by `scripts/sync_agent_runtime.py` and `agent-runtime.lock.json`;
-do not edit it independently. BT Labs owns studio roles, app work and runtime adoption.
+do not edit it independently. BT Labs owns studio roles, product work and runtime adoption.
 See `docs/engineering/REPOSITORIES.md` and `ROADMAP.md` for the split and next tasks.
 
 ## Non-negotiable rules
@@ -41,14 +43,14 @@ See `docs/engineering/REPOSITORIES.md` and `ROADMAP.md` for the split and next t
    runner, also stop when `quota-threshold.txt` appears in the run folder; the runner starts the other provider.
 4. Write code, comments, documentation and reports in English.
 5. Never commit secrets: keystores, signing passwords, `.env` files, API keys, service-account files.
-6. Build original products. No clones, reskins or repetitive template apps; store policies reject them and can
-   terminate the developer account.
+6. Build original products. No clones, reskins or repetitive template products; they deceive users and
+   platforms remove them.
 7. Market claims need a source. A model's own rating of an idea is not evidence of demand.
 8. Never claim tests passed unless they were actually run.
 9. Do not add dependencies without explaining why existing code is insufficient. Pin exact versions and review
    the whole lockfile diff.
-10. External calls need timeouts and explicit error handling. Apps work offline unless the product requires
-    the network.
+10. External calls need timeouts and explicit error handling. Do not add a network service the product does
+    not need.
 11. User-facing text must serve a real user need: no technical filler, invented legal information,
     placeholder or unfinished-content labels, or decorative explanatory paragraphs. Missing mandatory legal
     facts block publication.
@@ -80,7 +82,7 @@ Usage limits are shared by every agent. Save tokens without lowering the bar for
 
 - Role files set the model: Opus for developer and CTO, Sonnet for the other roles. QA runs on Sonnet (a blind
   calibration on 2026-12-10 found every defect an Opus review had found, and more); use Opus for the final
-  full review before a store release. Do not switch models in the middle of a session; it discards the prompt cache.
+  full review before a production release. Do not switch models in the middle of a session; it discards the prompt cache.
 - Codex does not read the role files' `model`/`effort`. When Codex works as a role, match the effort to the
   task: `low` for mechanical edits (renames, formatting, moving text), `medium` by default (research,
   documentation, QA, ordinary code), `high` for hard developer work (native builds, billing, concurrency).
@@ -106,14 +108,12 @@ same change. Before writing any public text (README, case study, repository desc
 
 Read only the relevant skill(s):
 
-- Mobile app (React Native + Expo): `.agents/skills/mobile/SKILL.md`
 - Testing, and before reporting any task done: `.agents/skills/testing/SKILL.md`
 - Bugs, crashes, failing tests or builds: `.agents/skills/debugging/SKILL.md`
 - Security-sensitive work: `.agents/skills/security-review/SKILL.md`
 - UI, design tokens and animations: `.agents/skills/accessibility/SKILL.md`
-- Screen design, tokens, app icon, Play graphics and UI review: `.agents/skills/design/SKILL.md`
-- App speed, bundle size, lists and startup: `.agents/skills/performance/SKILL.md`
-- Store release: `.agents/skills/store-release/SKILL.md`
+- Screen design, design tokens, web UI and UI review: `.agents/skills/design/SKILL.md`
+- Web app speed, bundle size, rendering and loading: `.agents/skills/performance/SKILL.md`
 - Commits, branches, reviews and merges: `.agents/skills/code-review-and-git/SKILL.md`
 - Shared handoff and Claude/Codex fallback: `.agents/skills/agent-handoff/SKILL.md`
 

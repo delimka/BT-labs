@@ -12,7 +12,7 @@ description: Use when committing, branching, using worktrees, requesting or perf
 - Never force-push, rewrite published history, delete a remote branch or discard work without an explicit
   Founder instruction for that exact action.
 - Do not skip hooks (`--no-verify`) or signing. If a hook fails, fix the cause.
-- Never commit secrets: keystores, signing passwords, `.env` files, API keys, service-account files. Check
+- Never commit secrets: `.env` files, API keys, passwords, private keys, service-account files. Check
   `git status` and the staged diff before every commit.
 
 ## Branches and commits
@@ -50,7 +50,7 @@ review).
 4. Remove only worktrees you created, from outside them. If removal is refused because of uncommitted or
    untracked files, show the files and ask; never `--force`.
 
-Windows: keep worktree paths short (native builds hit the 260-character path limit).
+Windows: keep worktree paths short (deep `node_modules` trees can hit the 260-character path limit).
 
 Detail: `.agents/vendor/superpowers/skills/using-git-worktrees/SKILL.md`.
 
@@ -74,10 +74,10 @@ Reviewer prompt template: `.agents/vendor/superpowers/skills/requesting-code-rev
 
 - Check the diff against the acceptance criteria line by line, then correctness, error handling, tests that
   would catch a regression, security (see the `security-review` skill), accessibility for UI changes, and
-  BT Labs rules (pinned versions, no paid services, offline first, no secrets).
+  BT Labs rules (pinned versions, no paid services, no unrequired network calls, no secrets).
 - Check structure: each new function and type sits with its owning feature, does not repeat an existing one
-  (search `src/` for the same name and behaviour), and screens hold no logic that could live in a React-free
-  module. See "One owner for every piece of code" in the `mobile` skill.
+  (search `src/` for the same name and behaviour), and UI components hold no logic that could live in a
+  framework-free module.
 - Run the tests yourself; do not rely on the author's report.
 - Calibrate severity honestly; not everything is Critical. A finding needs a file, a line and a concrete
   failure scenario.
@@ -86,7 +86,7 @@ Reviewer prompt template: `.agents/vendor/superpowers/skills/requesting-code-rev
 
 1. Read all feedback before changing anything. If any item is unclear, ask about it first: items are often
    related.
-2. Check each item against the code. Is it correct for this codebase, this React Native and Expo version, and
+2. Check each item against the code. Is it correct for this codebase, the installed framework and library versions, and
    the Founder's earlier decisions?
 3. If it is wrong, push back with evidence (code, a test, documentation). If it conflicts with a Founder or
    CTO decision, escalate instead of choosing.

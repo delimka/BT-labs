@@ -25,7 +25,7 @@ Score each criterion from 1 (bad) to 5 (good). Weighted total is out of 5.
 | Demand evidence | 20% | Many sourced complaints, searches or forum threads | No evidence, only assumption |
 | Willingness to pay | 20% | Competitors earn money; users ask for paid features | Everyone expects it free |
 | Competition gap | 15% | Competitors are outdated, badly rated or missing key features | Strong, well-rated incumbents |
-| Originality | 15% | Clear unique angle users would notice | Same as existing apps |
+| Originality | 15% | Clear unique angle users would notice | Same as existing products |
 | Build effort (inverse) | 10% | MVP in under 2 weeks of agent work | Needs months or a backend |
 | Running cost (inverse) | 10% | Runs fully on device, zero cost | Needs servers or paid APIs |
 | Founder edge | 10% | Founder knows the market, language or users | No special advantage |
@@ -37,5 +37,5 @@ Score each criterion from 1 (bad) to 5 (good). Weighted total is out of 5.
 - Requires a paid API, paid service or mandatory backend at this stage.
 - Relies on scraping or using another company's content against its terms.
 - Health, finance or legal advice that needs professional licensing.
-- Targets children (Google Play Families policy adds significant compliance work).
-- Clone or near-clone of an existing app.
+- Targets children (children's data rules add significant compliance work).
+- Clone or near-clone of an existing product.

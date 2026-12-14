@@ -13,7 +13,7 @@ if (-not (Test-Path -LiteralPath $launcher)) {
     throw 'Install the private agent-handoff skill into .agents/skills/agent-handoff first.'
 }
 # Trusted checks: keep the manifest outside this repository and every -WriteDir (see
-# docs/engineering/verification/). -VerifyRoot names the app repository the checks cover.
+# docs/engineering/verification/). -VerifyRoot names the product repository the checks cover.
 $verification = @{}
 if ($VerifyManifest) { $verification.VerifyManifest = $VerifyManifest }
 if ($VerifyRoot) { $verification.VerifyRoot = $VerifyRoot }

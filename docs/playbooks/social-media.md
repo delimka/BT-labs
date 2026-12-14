@@ -21,16 +21,16 @@ or third-party scrapers: they violate the platforms' terms and get accounts bann
 
 ## Content formats
 
-- **Short video (priority):** under 30 seconds. Problem in the first 2 seconds, the app solving it, the result.
-- **Carousel:** "5 ways to ..." built around the problem the app solves.
-- **Behind the scenes:** "an AI studio built this app" is itself a story worth telling.
+- **Short video (priority):** under 30 seconds. Problem in the first 2 seconds, the product solving it, the result.
+- **Carousel:** "5 ways to ..." built around the problem the product solves.
+- **Behind the scenes:** "an AI studio built this" is itself a story worth telling.
 
-Visuals: ChatGPT image generation (within the subscription), screen recordings from the emulator, Figma Free.
+Visuals: ChatGPT image generation (within the subscription), screen recordings from the browser, Figma Free.
 
 ## Rules
 
 - Every post exists as a file in `products/<slug>/marketing/posts/` with status `draft` → `approved` → `published`.
 - No fake accounts, fake reviews, purchased followers, engagement pods or bots.
-- No claims the app cannot back up.
+- No claims the product cannot back up.
 - Disclose AI-generated imagery where the platform requires it.
-- Review results every 4 weeks per channel. Keep what drives installs; drop what does not.
+- Review results every 4 weeks per channel. Keep what brings visitors, leads or sign-ups; drop what does not.
