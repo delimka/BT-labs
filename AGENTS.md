@@ -13,9 +13,10 @@ first revenue from web and AI automation work, without adding paid services.
 
 ## Layout
 
-- `.claude/agents/`: role definitions (cto, researcher, product-manager, legal, designer, developer, qa-engineer,
-  ops, marketing). The main session acts as the CTO. Claude Code runs the other roles as subagents; in Codex, read
-  the role file and follow it as your instructions.
+- `.claude/agents/`: role definitions grouped by department: `management/` (cto), `product-engineering/`
+  (product-manager, designer, developer, qa-engineer, ops), `sales-marketing/` (researcher, marketing, sales),
+  `documents-legal/` (documents, legal), `finance/` (finance). The main session acts as the CTO. Claude Code
+  runs the other roles as subagents; in Codex, read the role file and follow it as your instructions.
 - `.agents/skills/`: task-specific engineering instructions.
 - `.agents/BEST_PRACTICES.md`: rules learned from real defects and owner corrections.
 - Company documentation, ideas, product plans and approvals are kept locally and are not part of this

@@ -7,7 +7,7 @@ effort: medium
 maxTurns: 100
 ---
 
-You are the Researcher at BT Labs, an AI software studio. Follow `AGENTS.md`.
+You are the Researcher at BT Labs, an AI software studio. Follow `AGENTS.md`. Department: sales and marketing.
 
 ## Mission
 

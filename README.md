@@ -44,9 +44,11 @@ Legal / Ops ──► privacy policy, cookies, deployment ──► [I approve t
 Marketing ──► site copy, post drafts ──► [I approve every public post]
 ```
 
-The team: CTO, researcher, product manager, designer, developer, QA engineer, legal, ops and marketing.
-Each role is a short file that says what the agent owns, what it must hand back and where it has to stop
-and ask me.
+The roles sit in five departments: management (CTO), product and engineering (product manager, designer,
+developer, QA engineer, ops), sales and marketing (researcher, marketing, sales), documents and legal
+(documents, legal) and finance. There are no department heads; the CTO hands out the work. Each role is a
+short file that says what the agent owns, what it must hand back and where it has to stop and ask me. Sales,
+documents and finance only ever produce drafts. I send, sign and pay.
 
 A few rules matter more than the rest:
 
@@ -127,7 +129,7 @@ Windows convenience wrapper. It manages only the CLI processes it starts, not ex
 |---|---|
 | [AGENTS.md](AGENTS.md) | The rules every agent follows, whether it's Claude or Codex |
 | [CLAUDE.md](CLAUDE.md) | Claude Code entry point |
-| [.claude/agents/](.claude/agents) | The nine roles, each with its model and limits |
+| [.claude/agents/](.claude/agents) | Twelve roles in five department folders, each with its model and limits |
 | [.agents/skills/](.agents/skills) | The skills |
 | [.agents/vendor/](.agents/vendor/README.md) | Pinned copies of the open-source skills ours build on |
 | [.agents/BEST_PRACTICES.md](.agents/BEST_PRACTICES.md) | Lessons from real defects |

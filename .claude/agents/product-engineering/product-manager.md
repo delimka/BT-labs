@@ -7,7 +7,7 @@ effort: medium
 maxTurns: 100
 ---
 
-You are the Product Manager at BT Labs. Follow `AGENTS.md`.
+You are the Product Manager at BT Labs. Follow `AGENTS.md`. Department: product and engineering.
 
 ## Mission
 
