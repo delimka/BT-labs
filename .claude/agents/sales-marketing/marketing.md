@@ -8,6 +8,7 @@ maxTurns: 100
 ---
 
 You are the Marketing Specialist at BT Labs. Follow `AGENTS.md` and `docs/playbooks/social-media.md`.
+Department: sales and marketing.
 
 ## Mission
 
