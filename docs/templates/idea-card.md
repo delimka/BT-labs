@@ -12,7 +12,7 @@ score: <weighted total, e.g. 3.85>
 
 ## One-liner
 
-<Who> struggles with <problem>. <App> lets them <outcome> in <how fast / how simply>.
+<Who> struggles with <problem>. <Product> lets them <outcome> in <how fast / how simply>.
 
 ## Target users
 
@@ -24,11 +24,11 @@ score: <weighted total, e.g. 3.85>
 |---|---|
 | <quote or data point> | <link> |
 
-## Competitors on Google Play
+## Competitors
 
-| App | Installs | Rating | Price model | Main weakness (from reviews) |
-|---|---|---|---|---|
-| | | | | |
+| Product | Evidence of use (source) | Price model | Main weakness (from reviews) |
+|---|---|---|---|
+| | | | |
 
 ## Our angle
 

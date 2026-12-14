@@ -2,12 +2,12 @@
 
 | Area | BT-agent-runtime | BT Labs |
 |---|---|---|
-| Purpose | Reusable local agent runtime | App-development studio |
+| Purpose | Reusable local agent runtime | Studio operating system for web products and business work |
 | Providers, quotas, processes, state | Owns the implementation | Uses the pinned package |
 | Verification and recovery | Owns future implementation | Defines project checks and adoption |
 | Roles | Generic execution mechanisms | Developer, QA, design and business policy |
-| Skills | Handoff and task execution | Mobile, testing, design, security and other studio skills |
-| Apps | No app-specific code | Product work and app repositories |
+| Skills | Handoff and task execution | Testing, design, security and other studio skills |
+| Products | No product-specific code | Product work and product repositories |
 | MCP | Future server | Client and project integration |
 
 ## One source of runtime code

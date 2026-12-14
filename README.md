@@ -1,11 +1,15 @@
 # BT Labs
 
-I'm building BT Labs, a software studio where I use Claude Code and Codex to research, build and test Android
-apps. I set the direction, review the results and make the release decisions. AI agents do much of the
-implementation; I keep their tasks, checks and handoffs in files so the work can survive a session ending.
+I'm building BT Labs, a small software studio where I use Claude Code and Codex to research, build and test
+web applications, and to draft the business side too: proposals, documents, outreach. I set the direction,
+review the results and make the release decisions. AI agents do much of the work; I keep their tasks, checks
+and handoffs in files so the work can survive a session ending.
 
-This repository contains the operating system for that work: agent roles, reusable skills and a TypeScript
-runner for handing a task between providers. The apps live in their own repositories.
+I started with Android apps and dropped that line in December 2026. Everything now is web.
+
+This repository is the open-source operating system for that work: agent roles, reusable skills and a
+TypeScript runner for handing a task between providers. Products live in their own repositories. Client
+data, deals and documents never go in here.
 
 ## Start here
 
@@ -15,10 +19,9 @@ runner for handing a task between providers. The apps live in their own reposito
 | Architecture and permission boundaries | [How the pieces fit together](docs/engineering/ARCHITECTURE.md) |
 | Current evidence and limitations | [Engineering status](docs/engineering/STATUS.md) |
 | The next five engineering steps | [Roadmap](ROADMAP.md) |
-| A real defect and recovery story | [Case study](CASE_STUDY.md) |
 
 Runtime code lives in [BT-agent-runtime](https://github.com/delimka/BT-agent-runtime). BT Labs uses a
-commit-pinned copy; it owns the studio roles, app work and review policy. The
+commit-pinned copy; it owns the studio roles, product work and review policy. The
 [repository boundary](docs/engineering/REPOSITORIES.md) explains what changes where and how to update the copy.
 
 ## How the studio works
@@ -32,13 +35,13 @@ Researcher ──► idea card ──► [I approve the idea]
                                    │
 Product manager ──► PRD + task files ──► [I approve the scope]
                                    │
-Designer / Developer ──► screens, code, tests
+Designer / Developer ──► web UI, code, tests
                                    │
 QA engineer ──► review against acceptance criteria ──► back to Developer if it fails
                                    │
-Legal / Ops ──► privacy, Data safety, signed release ──► [I approve the release]
+Legal / Ops ──► privacy policy, cookies, deployment ──► [I approve the release]
                                    │
-Marketing ──► store listing, post drafts ──► [I approve every public post]
+Marketing ──► site copy, post drafts ──► [I approve every public post]
 ```
 
 The team: CTO, researcher, product manager, designer, developer, QA engineer, legal, ops and marketing.
@@ -53,8 +56,7 @@ A few rules matter more than the rest:
   handoff document for the whole studio. Any agent can pick up a task cold, and so can a different AI.
 - **No "trust me, tests pass".** An agent can only claim a check passed if it actually ran it. QA re-runs
   everything itself.
-- **No clones, no templates-with-a-new-icon.** Store policies kill developer accounts for that, and it's
-  boring anyway.
+- **No clones, no templates with a new logo.** Platforms take them down, and it's boring anyway.
 - **Market claims need a source.** A model saying "great idea, 9/10" is not evidence.
 
 ## What are skills?
@@ -64,28 +66,26 @@ instruction file an agent loads only when the task needs it, so it doesn't eat c
 
 The studio currently has skills for:
 
-- **Mobile**: React Native + Expo apps for Android, without the usual Windows and native-build pain.
 - **Testing**: what to test, how to prove a fix, how to report it honestly.
-- **Security review**: a checklist grouped by OWASP MASVS, starting from the merged Android manifest.
-- **Store release**: from a working build to a Google Play submission that won't get rejected.
-- **Debugging**, **performance**, **accessibility**, **code review and git**.
+- **Security review**: secrets, auth, input handling and dependencies, checked before anything ships.
+- **Design**, **accessibility**, **performance**: web UI that works with a keyboard and a screen reader and
+  loads fast.
+- **Debugging**, **code review and git**.
 - **Agent handoff**: shared task state and a TypeScript runner. It starts Claude Code or Codex CLI, watches
   reported usage and can move a task to the other provider at a configured threshold or a terminal quota
   failure. It preserves approval stops and does not switch on an ordinary build or network failure.
-  Process behavior is covered by fake-CLI tests; a fully automatic switch on a real exhausted quota is
-  still unverified.
+  Process behavior is covered by fake-CLI tests. It has switched once on a real task: Claude hit 99% of its
+  five-hour window, saved its state and stopped, and Codex picked the task up and finished it.
 
 I didn't write all of this from scratch. A researcher agent went through popular open-source skill
-collections (Expo's own, obra/superpowers, Google's android/skills, Callstack and a few more), checked
-the licences, and I kept copies pinned to exact commits in [`.agents/vendor/`](.agents/vendor/README.md).
-Our skills are short, opinionated and point into those copies for the long explanations. The paid bits
-(EAS cloud builds and so on) got cut. Licences are in [`.agents/THIRD_PARTY_NOTICES.md`](.agents/THIRD_PARTY_NOTICES.md).
+collections, checked the licences, and I kept copies pinned to exact commits in
+[`.agents/vendor/`](.agents/vendor/README.md). Our skills are short, opinionated and point into those copies
+for the long explanations. The Android and React Native ones went out with the mobile line.
+Licences are in [`.agents/THIRD_PARTY_NOTICES.md`](.agents/THIRD_PARTY_NOTICES.md).
 
 Then there's [`.agents/BEST_PRACTICES.md`](.agents/BEST_PRACTICES.md): every time a real bug teaches
 something reusable, it goes in there so the same mistake doesn't happen twice. Some of my favourites came
 from the agents' own mistakes.
-
-If you want to see how a real task went from start to finish, read the [case study](CASE_STUDY.md).
 
 ## What it has actually done so far
 
@@ -94,15 +94,11 @@ If you want to see how a real task went from start to finish, read the [case stu
 - **Runner implementation.** Subscription-login checks, structured quota parsing, threshold monitoring,
   process-tree termination, atomic checkpoints and approval-status handling are implemented. The
   [status page](docs/engineering/STATUS.md) records the current validation and its limits.
-- **QA feedback.** Review found a pending-payment UI freeze in the
-  [Expo starter](https://github.com/delimka/bt-expo-starter) and a status-handling bug that could bypass an
-  approval stop in the runner. Both led to fixes and regression tests; the case study explains them.
-- **Android foundation.** The starter contains SQLite migrations, consent-gated ads, Play Billing and a
-  local signed-build setup. Emulator checks have exercised consent and persistence. A real Play purchase
-  remains unverified.
+- **QA feedback.** Review found a status-handling bug that could bypass an approval stop in the runner,
+  and a UI freeze in an early app prototype. Both led to fixes and regression tests.
 
 The system is used in my own projects. I have not established adoption by an external team or measured a
-business time-saving claim. An original app has not shipped to Google Play yet.
+business time-saving claim. Nothing built this way has earned money yet.
 
 ## Run the runner tests
 
@@ -122,8 +118,8 @@ Windows convenience wrapper. It manages only the CLI processes it starts, not ex
 
 - Agents: [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and Codex CLI, on regular
   subscriptions.
-- Apps: React Native, [Expo](https://expo.dev), TypeScript, built locally on Windows.
-- Money: AdMob and Google Play Billing. No paid SaaS, no analytics SDKs.
+- Products: web applications in TypeScript; the rest of the stack is picked per project.
+- No paid SaaS, no paid APIs, no analytics SDKs.
 
 ## What's in this repo
 
@@ -137,7 +133,6 @@ Windows convenience wrapper. It manages only the CLI processes it starts, not ex
 | [.agents/BEST_PRACTICES.md](.agents/BEST_PRACTICES.md) | Lessons from real defects |
 | [docs/process/](docs/process), [docs/templates/](docs/templates), [docs/playbooks/](docs/playbooks) | How ideas, approvals and handoffs work, plus the templates agents fill in |
 | [run-task.ps1](run-task.ps1) | Starts a task with the Claude ⇄ Codex fallback |
-| [CASE_STUDY.md](CASE_STUDY.md) | One task, start to finish |
 | [ROADMAP.md](ROADMAP.md) | Planned agent-engineering work, dependencies and completion checks |
 | [docs/engineering/](docs/engineering/) | Public architecture and evidence |
 

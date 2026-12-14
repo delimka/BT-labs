@@ -14,46 +14,26 @@ only when the code it describes no longer exists.
   package's entries, and confirm with a frozen-lockfile install.
 - A scheduled or long-running job logs "started" before it works, so a killed run is visible instead of
   silent.
-- Expo apps on Windows use pnpm `nodeLinker: hoisted` and `autoInstallPeers: false` in `pnpm-workspace.yaml`.
-  The isolated layout pushed native paths past 260 characters and ninja failed ("build.ninja still dirty after
-  100 tries"); auto-installed optional peers (reanimated, worklets) were autolinked at versions the SDK does not
-  expect. Applies to every app repository.
 - Never ask the owner to confirm something they cannot see. Show the exact artifact (build, listing text,
   post, document) before asking for approval.
-- Hoisted pnpm paths can still exceed Windows MAX_PATH in generated C++ objects. Use Android SDK CMake
-  3.31.6 (Ninja 1.12.1) through local `android.cmakeVersion=3.31.6`, with Windows long paths enabled;
-  CMake 3.22.1 bundles Ninja 1.10.2. Applies to local Expo Android builds.
 - Before pushing this public repository, scan every unpushed commit (`git log -p origin/main..main`), not only the
   final files, for unreleased product names, private repositories and owner details. Skills written during
   product work named an unreleased app; the names had to be rewritten out of local history before the push.
 - A scheduled or background job writes "started" to its log before it does any work, and reports a previous
   run that never finished. A job killed at start-up otherwise leaves a quiet log that looks healthy. Applies to
   the agent-handoff runner, scheduled checks and backup scripts.
-- Run `pnpm audit --prod` in every app's CI, without blocking merges. Known advisories in a framework release
+- Run `pnpm audit --prod` in every product's CI, without blocking merges. Known advisories in a framework release
   otherwise surface only by chance in a local dev-server notice.
 - Write handoff checkpoints before long commands. A provider quota error can prevent a final report;
   an external runner can record the stop, but cannot reconstruct work that was never written down.
-- Run `pnpm install --frozen-lockfile` before a native build that will be verified or shipped. With the hoisted
-  layout, packages dropped from the lockfile stay in `node_modules` (52 did in the Expo starter) and can be
-  autolinked. If a build already ran, check its autolinking output (`android/build/generated/autolinking/`,
-  `ExpoModulesPackageList.kt`).
-- On Windows a running Metro watches `node_modules` and can lock directories, so `pnpm install` fails with
-  EPERM/ENOENT on a `*_tmp_*` rename. Stop your own Metro before installing; if it belongs to someone else, work
-  in a `git worktree` with its own frozen install. A debug build on the emulator loads JS from `10.0.2.2:8081`
-  by default, so `adb reverse` alone does not redirect it to another port: set the app's development server
-  host (dev menu, or `debug_http_host`) and remove it afterwards.
-- When an Android emulator cannot reach Metro at `10.0.2.2`, run `adb reverse tcp:8081 tcp:8081` and set the
-  development server to `localhost:8081`. Do not change app code or firewall rules for it.
-- Test Gradle guards that run in `gradle.taskGraph.whenReady` (such as missing release signing) with
-  `gradlew --dry-run <task>`: it fails in seconds without compiling. To simulate a missing property, prefer an
-  empty command-line value (`-PBT_UPLOAD_STORE_PASSWORD=`), which overrides `gradle.properties` without touching
-  it. If a settings file must be hidden, rename it and restore it in a `finally` block, then compare its hash.
-  Never print signing values.
-- Gradle release guards hook the `package<Variant>`/`package<Variant>Bundle` tasks of release variants
-  (`androidComponents.onVariants`), not a task-name regex: a regex missed `signReleaseBundle` and
-  `packageReleaseUniversalApk`. Dry-run every release task from `:app:tasks --all`. Override flags compare the
-  value (`== 'true'`), never key presence. Config plugins replace their generated block between start and end
-  markers on every prebuild; skipping when the marker exists left stale values after a non-clean prebuild.
+- Run a frozen-lockfile install (`pnpm install --frozen-lockfile`) before a build that will be verified or
+  shipped. Packages dropped from the lockfile can stay in `node_modules` and end up in the build.
+- On Windows a running dev server or file watcher can lock directories in `node_modules`, so `pnpm install`
+  fails with EPERM/ENOENT on a `*_tmp_*` rename. Stop your own watcher before installing; if it belongs to
+  someone else, work in a `git worktree` with its own frozen install.
+- Release guards that block on missing configuration compare a flag's value (`== 'true'`), never key
+  presence, and cover every command that can produce a release artifact, not only the usual one. A guard that
+  matched task names by pattern missed two release tasks. Never print secret values while testing a guard.
 - Automation that may continue or overwrite a task checks an allowlist of resumable statuses, never a list of
   stop statuses. A denylist let a custom gate (`parked`, `needs_approval`) be overwritten and handed to another
   provider. Applies to runners, scripts and agents that change task status.
@@ -105,23 +85,21 @@ only when the code it describes no longer exists.
   that enables it. A base-ref allow list for install scripts still let pnpm run agent-written root scripts and
   fetch tarball URLs planted in the manifest and lockfile. Applies to capability brokers and owner-side tools.
 
-## Mobile UI
+## UI
 
-- Give each control a unique accessible name that starts with its visible text ("Yes, payroll payments in
-  November 2026"). An `aria-label` on a React Native `role="radiogroup"` View was not exposed on Android
-  (uiautomator showed only "Yes"/"No" twice), so a group label cannot carry the context.
-- Stopping the shell of a background `expo start` on Windows leaves its `node` Metro listening. Note the PID
-  when you start Metro and stop that process yourself; do not assume the task stop ended it.
+- Give each repeated control a unique accessible name that starts with its visible text ("Yes, payroll
+  payments in November 2026"). In an earlier app the group label of a radio group was not announced, so a
+  screen reader read "Yes"/"No" twice with no context; a group label cannot be relied on to carry it.
+- Stopping the shell of a background dev server on Windows can leave its `node` process listening. Note the
+  PID when you start the server and stop that process yourself; do not assume the task stop ended it.
 
-## Mobile billing and releases
+## Payments and releases
 
-- Every purchase outcome (purchased, pending, unknown state, error) must clear the UI busy state. Pending is a
-  normal Play outcome, and a later `purchased` event must still unlock. The Expo starter left "Get Pro" spinning
-  for the whole session on a pending payment. Keep purchase logic in a React-free controller and test each
-  outcome against a mocked store.
-- Give store calls app-level timeouts. Time the purchase sheet only while the app is in the foreground: the Play
-  sheet moves the app to background, and a fixed timeout would cut off a user who is paying.
-- A cached entitlement must never overwrite a fresher store answer. Ignore the cache once the store has replied.
-- Templates fail release builds while sample values remain (Google sample AdMob IDs, empty privacy policy URL).
-  Debug builds keep them. A forgotten sample ID serves only test ads, so it earns nothing, and Google Play
-  requires a privacy policy for apps with ads.
+- Every payment outcome (paid, pending, unknown state, error) must clear the UI busy state, and a later
+  confirmation of a pending payment must still unlock. An earlier starter left "Get Pro" spinning for the whole
+  session on a pending payment. Keep payment logic in a framework-free controller and test each outcome
+  against a mocked provider.
+- A cached entitlement must never overwrite a fresher answer from the payment provider. Ignore the cache once
+  the provider has replied.
+- Templates fail release builds while sample values remain (sample IDs, empty privacy policy URL); development
+  builds may keep them. A forgotten sample value ships silently otherwise.

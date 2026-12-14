@@ -11,27 +11,10 @@ Licence texts follow the entries.
 
 ### expo/skills
 
-- Upstream: https://github.com/expo/skills (commit d7589dd)
-- Files: `plugins/expo/skills/expo-upgrade/`, `expo-project-structure/`, `expo-module/`
+- Upstream: https://github.com/expo/skills
+- Files (commit 612db15): `plugins/expo/skills/expo-design-system/`, `expo-native-ui/`
 - Licence: MIT. Copyright (c) 2025-present 650 Industries, Inc. (aka Expo)
-- Used in: `mobile` (SDK upgrade procedure, deprecated-package map, project layout, config plugins)
-- Also (commit 612db15): `plugins/expo/skills/expo-design-system/`, `expo-native-ui/`. Used in: `design` (token
-  layout, spacing scale, Material on Android, design audit).
-
-### callstackincubator/agent-skills
-
-- Upstream: https://github.com/callstackincubator/agent-skills (commit 59e9d17)
-- Files: `skills/react-native-best-practices/` (`SKILL.md` and `references/`)
-- Licence: MIT. Copyright (c) 2026 Callstack Incubator
-- Used in: `performance` (measure-first workflow, fixes by problem), `store-release` (16 KB alignment check)
-
-### android/skills
-
-- Upstream: https://github.com/android/skills (commit 3b5552a)
-- Files: `play/play-policy-insights/SKILL.md` (policy domains only; scripts not used); `security/android-intent-security/SKILL.md`, `security/android-permissions-security/SKILL.md`
-- Licence: Apache License 2.0. Copyright Google LLC
-- Used in: `store-release` (policy audit areas: data safety, account and identity, permission hygiene); `security-review` (exported components, content provider and URI permissions, PendingIntent flags, untrusted intents, Photo Picker, runtime permission flow)
-- Changes: no file was redistributed. The BT Labs skill is a new text that summarizes the audit areas.
+- Used in: `design` (token layout, spacing scale, extraction rule). Reference copy removed on 2026-12-14.
 
 ### obra/superpowers
 
@@ -44,27 +27,12 @@ Licence texts follow the entries.
   stop after three failed fixes), `code-review-and-git` (requesting and receiving review, finishing a branch,
   worktrees; adapted so that push, merge and publishing need Founder approval)
 
-### callstack/react-native-testing-library
-
-- Upstream: https://github.com/callstack/react-native-testing-library (commit e2d987e)
-- Files: `skills/react-native-testing/` (`SKILL.md` and `references/`)
-- Licence: MIT. Copyright (c) 2018 Callstack and Rally Health
-- Used in: `testing` (version check, query priority, userEvent, findBy, waitFor rules)
-
-### Community-Access/accessibility-agents
-
-- Upstream: https://github.com/Community-Access/accessibility-agents (commit a538edc)
-- Files: `skills/mobile-accessibility/` (`SKILL.md`, `references/phase-1-react-native-and-expo-auditing.md`)
-- Licence: MIT. Copyright (c) 2026 Taylor Arndt
-- Used in: `accessibility` (labels, roles, touch targets, live regions, focus, grouping, TalkBack and
-  Accessibility Scanner checks). Its GLOW tools are not used.
-
 ### hamen/material-3-skill
 
 - Upstream: https://github.com/hamen/material-3-skill (commit 14385f2)
 - Files: `skills/material-3/` (`SKILL.md`, `references/`)
 - Licence: MIT. Copyright (c) 2026 CWTI Ltd
-- Used in: `design` (Material 3 colour roles, type scale, layout, audit checklist)
+- Used in: `design` (colour role names). Reference copy removed on 2026-12-14.
 
 ### anthropics/skills (frontend-design)
 
@@ -74,12 +42,12 @@ Licence texts follow the entries.
 - Used in: `design` (design process: purpose, direction, then build and review)
 - Changes: no file was redistributed. The BT Labs skill is a new text that adapts the process steps.
 
-### OWASP MASVS and MASTG (reference only)
+### OWASP Top 10 and ASVS (reference only)
 
-- Upstream: https://github.com/OWASP/masvs, https://github.com/OWASP/mastg; site https://mas.owasp.org/
-- Licence: CC-BY-SA-4.0. Copyright OWASP Foundation and the MAS project contributors
-- Used in: `security-review` cites control IDs (for example `MASVS-STORAGE-1`) and links only. No text is
-  copied or adapted, so ShareAlike does not apply to our skill. Not vendored.
+- Upstream: https://owasp.org/www-project-top-ten/, https://owasp.org/www-project-application-security-verification-standard/
+- Licence: CC-BY-SA-4.0. Copyright OWASP Foundation
+- Used in: `security-review` cites category and requirement IDs and links only. No text is copied or adapted,
+  so ShareAlike does not apply to our skill. Not vendored.
 
 ### trailofbits/skills (ideas only)
 
@@ -90,13 +58,11 @@ Licence texts follow the entries.
 
 ### Documentation consulted for facts (no text copied)
 
-- React Native documentation (https://reactnative.dev/docs/accessibility, `accessibilityinfo`, `text`;
-  website repository facebook/react-native-website, MIT): `accessibility`
-- Android Developers (https://developer.android.com/guide/topics/ui/accessibility/apps): `accessibility`
-- W3C WCAG 2.2 (https://www.w3.org/TR/WCAG22/): criterion numbers and thresholds in `accessibility`
-- Maestro documentation (https://docs.maestro.dev/; no documentation licence stated): `testing`
-- Expo documentation (https://docs.expo.dev/): `security-review` (`android.allowBackup`,
-  `usesCleartextTraffic` defaults)
+- W3C WCAG 2.2 (https://www.w3.org/TR/WCAG22/): criterion numbers in `accessibility`
+- WAI-ARIA Authoring Practices Guide (https://www.w3.org/WAI/ARIA/apg/): widget patterns in `accessibility`
+- Testing Library documentation (https://testing-library.com/docs/): query priority and user-event in `testing`
+- web.dev Core Web Vitals (https://web.dev/articles/vitals) and Chrome DevTools documentation
+  (https://developer.chrome.com/docs/devtools): metric and tool names in `performance`
 
 ## Licence texts
 
@@ -126,33 +92,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### MIT License (callstackincubator/agent-skills)
-
-```text
-MIT License
-
-Copyright (c) 2026 Callstack Incubator
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-### Apache License 2.0 (android/skills)
+### Apache License 2.0 (anthropics/skills)
 
 ```text
 
@@ -384,58 +324,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### MIT License (callstack/react-native-testing-library)
-
-```text
-MIT License
-
-Copyright (c) 2018 Callstack and Rally Health
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-### MIT License (Community-Access/accessibility-agents)
-
-```text
-MIT License
-
-Copyright (c) 2026 Taylor Arndt
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
 ### MIT License (hamen/material-3-skill)
 
 ```
@@ -461,5 +349,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
-
-The Apache License 2.0 text above (android/skills) also applies to anthropics/skills `frontend-design`.

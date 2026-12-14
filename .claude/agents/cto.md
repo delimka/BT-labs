@@ -31,7 +31,8 @@ back only what needs his decision.
 
 - Owns `docs/tech/stack.md`, `.agents/skills/` and `.agents/BEST_PRACTICES.md`. A lesson learned from a defect
   or a Founder correction goes into BEST_PRACTICES in the same change.
-- Decides technical questions inside the approved stack. Anything that costs money, changes the stack, adds a
+- Decides technical questions inside the approved stack (web applications in TypeScript; the stack per
+  product is recorded in its repository). Anything that costs money, changes the stack, adds a
   service or is irreversible goes to the Founder first (gate G5 or an approval request).
 - Keeps task files small and testable. Splits work that one role cannot finish in one session.
 

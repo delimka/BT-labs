@@ -1,6 +1,6 @@
 ---
 name: debugging
-description: Use when a bug, crash, failing or flaky test, build failure (Gradle, CMake, Metro), or any unexpected behavior appears, before proposing or making a fix. Covers root-cause investigation, escalation after repeated failed fixes, and React Native, Android and Windows build diagnostics.
+description: Use when a bug, crash, failing or flaky test, build or deployment failure, or any unexpected behavior appears, before proposing or making a fix. Covers root-cause investigation, escalation after repeated failed fixes, and browser, server and Windows diagnostics for web applications.
 ---
 
 # Debugging
@@ -16,18 +16,18 @@ Finish each phase before starting the next.
 1. Read the whole error: message, stack trace, file paths, line numbers, error codes, and the first error in
    a long build log (later errors are often consequences).
 2. Reproduce it reliably with exact steps. For a reported bug, use the reporter's steps on the same kind of
-   build (debug or release) and device. If you cannot reproduce it, gather more data; do not guess.
+   build (development or production), browser and data. If you cannot reproduce it, gather more data; do not guess.
 3. Check what changed: `git diff`, `git log`, lockfile diff, new dependencies, config, SDK or tool versions,
-   environment variables.
-4. In a chain of components (JS, native module, Gradle, device), log what enters and leaves each boundary
+   environment variables, deployment configuration.
+4. In a chain of components (browser, API route, server logic, database, third-party API), log what enters and leaves each boundary
    once, to find the layer where it breaks. Then investigate only that layer.
 5. Trace a bad value back to where it was created and fix it there, not where it crashed.
    Technique: `.agents/vendor/superpowers/skills/systematic-debugging/root-cause-tracing.md`.
 
 ### 2. Compare with a working pattern
 
-- Find similar code or configuration that works (in this repository, the BT Labs starter, or the library's
-  example app) and list every difference, however small.
+- Find similar code or configuration that works (in this repository, another studio product, or the
+  library's example) and list every difference, however small.
 - Read the reference implementation or documentation for the installed version completely before applying
   it.
 
@@ -56,7 +56,7 @@ tweak.
 - Set the task to `blocked` and escalate to the CTO (and through the CTO to the Founder if it changes scope,
   architecture or cost). Do not try fix number four without that discussion.
 
-If the investigation shows the cause is truly external (device, network, store service), document what you
+If the investigation shows the cause is truly external (browser, network, hosting, third-party service), document what you
 checked, add handling (timeout, clear error message, retry where safe) and logging that would show it next
 time. "No root cause found" usually means the investigation is incomplete.
 
@@ -69,63 +69,43 @@ time. "No root cause found" usually means the investigation is incomplete.
 - Skipping the test because you will "check it manually".
 - One more attempt after two or more failures.
 
-## React Native and Android tools
+## Web application tools
 
-### Logs
+### Logs and inspection
 
-```sh
-adb devices                                   # device or emulator is connected
-adb logcat -c                                 # clear old output, then reproduce
-adb logcat ReactNativeJS:V AndroidRuntime:E *:S   # JS console output and Java/Kotlin crashes only
-adb logcat -b crash                           # crash buffer
-adb logcat --pid=$(adb shell pidof -s <applicationId>)   # one app (bash syntax)
-```
+- Browser: DevTools Console for client errors, Network for each request's status, payload, response and
+  timing, Application for cookies and storage. Reproduce with the cache disabled and in a private window to
+  rule out stale state and extensions.
+- Server: read the development server's terminal or the hosting's logs for the same request; correlate by
+  time and route. Log what enters and leaves the failing handler once, then remove the logging.
+- Production builds minify code; map stack traces with the build's source maps instead of guessing from
+  minified names. Keep source maps out of public deployment unless the product decides otherwise.
+- "Works locally, fails deployed": compare environment variables (names, not values), runtime version,
+  build command, base URL and paths, and case-sensitive file names (Windows is case-insensitive, most Linux
+  hosts are not).
 
-- JavaScript `console.*` output appears under the `ReactNativeJS` tag. A native crash shows a
-  `FATAL EXCEPTION` block from `AndroidRuntime`, or a native `signal` backtrace for C++ crashes.
-- Metro's terminal shows bundling errors and JS logs in development builds. Restart with a clean cache when a
-  change does not show up or modules resolve strangely: `npx expo start --clear`.
-- Release builds minify JavaScript; map stack traces with the source map produced by the build instead of
-  guessing from minified names.
+### Dependency and build failures
 
-### Device and Metro connection
+Check these before reading framework internals:
 
-- Emulator cannot reach Metro at `10.0.2.2`: run `adb reverse tcp:8081 tcp:8081` and point the development
-  server at `localhost:8081`. Do not change app code or firewall rules for it.
-- A native module "not found" or "doesn't exist" at runtime usually means the installed build predates the
-  module: rebuild the development build (`npx expo run:android`). Expo Go does not contain our native modules.
-- Google Play Billing errors on an emulator (for example a disconnected service or a failed product query)
-  often mean the image has no Google Play services or no signed-in tester. Confirm on a Play-enabled image
-  or a real device before debugging app code.
+1. A frozen-lockfile install ran after the last lockfile change; packages dropped from the lockfile can stay
+   in `node_modules`.
+2. The runtime version matches what the repository declares (`engines`, `.nvmrc` or equivalent).
+3. Clear the framework's build cache directory and rebuild when a change does not show up or modules resolve
+   strangely.
+4. Rerun the failing command with its verbose or debug flag and read the first error.
 
-### Dependency and native build failures
+Windows-specific:
 
-Check these before reading Gradle internals:
-
-1. `pnpm install --frozen-lockfile` ran after the last lockfile change. With the hoisted layout, packages
-   dropped from the lockfile can stay in `node_modules` and get autolinked.
-2. `npx expo install --check` reports no SDK version mismatches.
-3. Autolinking output lists only expected modules: `android/build/generated/autolinking/` and
-   `ExpoModulesPackageList.kt`. Unexpected entries (for example auto-installed optional peers) come from
-   `node_modules`, not from your code.
-4. Regenerate native code: `npx expo prebuild --platform android --clean`. Never hand-edit generated
-   `android/`; fix it through `app.config.ts` or a config plugin.
-5. Rerun the failing Gradle task with `--stacktrace` (add `--info` only if needed) and read the first error.
-
-Windows-specific (local Android builds):
-
-- `build.ninja still dirty after 100 tries`, missing object files or paths that look truncated: the
-  260-character `MAX_PATH` limit. The app must use pnpm `nodeLinker: hoisted` and `autoInstallPeers: false`
-  in `pnpm-workspace.yaml`, Windows long paths enabled, and Android SDK CMake 3.31.6 (bundles a newer Ninja)
-  through `android.cmakeVersion=3.31.6`. Keep the repository in a short path.
-- Gradle daemons or file locks after a failed build: `cd android && ./gradlew --stop`, then rebuild.
-- Signing or release guard failures: test them with `gradlew --dry-run <task>` (seconds, no compile). Never
-  print signing values while debugging.
+- EPERM/ENOENT during install: a running dev server or watcher holds files in `node_modules`. Stop your own
+  process (by the PID you noted when starting it) and reinstall.
+- Paths that look truncated or files that cannot be created: the 260-character `MAX_PATH` limit. Keep the
+  repository in a short path and enable Windows long paths.
 
 ### Flaky tests
 
 Fixed sleeps and races cause most flakiness. Wait for the real condition (`findBy*`, `waitFor`, fake timers,
-Maestro `extendedWaitUntil`). Technique:
+the browser runner's waits). Technique:
 `.agents/vendor/superpowers/skills/systematic-debugging/condition-based-waiting.md`.
 
 ## Record the lesson
@@ -136,6 +116,5 @@ When a bug teaches a rule that would prevent a whole class of defects, add one s
 Full process and supporting techniques: `.agents/vendor/superpowers/skills/systematic-debugging/SKILL.md`
 (also `defense-in-depth.md`).
 
-Sources: [obra/superpowers](https://github.com/obra/superpowers) systematic-debugging (MIT, adapted); Android
-and React Native specifics written by BT Labs from `.agents/BEST_PRACTICES.md` and the Android `adb` and
-React Native documentation.
+Sources: [obra/superpowers](https://github.com/obra/superpowers) systematic-debugging (MIT, adapted); web and
+Windows specifics written by BT Labs from `.agents/BEST_PRACTICES.md`.

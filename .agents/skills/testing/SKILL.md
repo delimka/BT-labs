@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Use when writing, changing or running tests (unit, React Native component, Maestro end-to-end, Gradle build guards), when fixing a bug, or before reporting any task as done.
+description: Use when writing, changing or running tests (unit, component, API integration, browser end-to-end, release build guards), when fixing a bug, or before reporting any task as done.
 ---
 
 # Testing
@@ -12,13 +12,12 @@ and its output.
 
 | Code | Test | Notes |
 |---|---|---|
-| Pure logic: calculations, parsing, formatting, state transitions | Unit test (Jest) | Most tests live here. |
-| Purchases, ads consent, sync, timers | Unit test of a React-free controller against a mocked store or SDK | See "Controllers" below. |
-| Local persistence | Tests against a real database file | Cover app restart and every schema migration. |
-| Screens and components | React Native Testing Library (RNTL) | Query like a user; see "Component tests". |
-| Critical user journeys | Maestro on a local Android emulator or device | Few flows, tagged `smoke`. |
-| Gradle build guards (signing, template values) | `gradlew --dry-run` | Seconds, no compilation. |
-| Backend services, when they exist | Integration tests with real PostgreSQL and Redis | |
+| Pure logic: calculations, parsing, formatting, state transitions | Unit test (the repository's runner) | Most tests live here. |
+| Payments, consent, sync, timers | Unit test of a framework-free controller against a mocked provider | See "Controllers" below. |
+| Persistence and server endpoints | Integration tests against a real database of the same engine | Cover every schema migration, authorization and error responses. |
+| Pages and components | Testing Library for the product's framework | Query like a user; see "Component tests". |
+| Critical user journeys | Browser end-to-end tests run locally | Few flows, tagged `smoke`. |
+| Release build guards (template values, missing configuration) | Run the guard against deliberately missing values | Fast, no full build where avoidable. |
 
 Fixtures are deterministic and hand-checked. Do not pad fixtures with dummy data to make counts match.
 
@@ -46,7 +45,8 @@ observable behavior instead.
   `expect(MAX_RETRIES).toBe(3)`. Do not assert exact copy unless the wording is the requirement.
 - Test our boundary (the query we build, the payload we send, the state we expose), not the framework's
   internals.
-- Mock only slow or external boundaries: the Play Billing client, the ads SDK, the clock, the network. Keep
+- Mock only slow or external boundaries: the payment provider, email and other third-party APIs, the clock,
+  the network. Keep
   the logic the test depends on real.
 - Mock data mirrors the complete real structure, including fields the test does not read.
 - Never assert on the mock itself (for example a `*-mock` test ID). Assert what the real code did with it.
@@ -57,80 +57,68 @@ observable behavior instead.
 
 Detail: `.agents/vendor/superpowers/skills/test-driven-development/writing-good-tests.md`.
 
-## Controllers: keep SDK logic out of React
+## Controllers: keep provider logic out of UI components
 
-Purchase, consent and other SDK flows go in a React-free controller (plain TypeScript) that takes the store or
-SDK as an injected dependency. Test every outcome against a mocked store:
+Payment, consent and other third-party flows go in a framework-free controller (plain TypeScript) that takes
+the provider client as an injected dependency. Test every outcome against a mocked provider:
 
-- billing: purchased, pending, pending then purchased, user cancelled, unknown state, error, timeout,
-  restore after reinstall;
+- payments: paid, pending, pending then paid, user cancelled, unknown state, error, timeout;
 - every outcome clears the busy state;
-- a cached entitlement never overwrites a fresher store answer;
+- a cached entitlement never overwrites a fresher provider answer;
 - a slower, older query never undoes a newer result.
 
-These cases come from real defects in the BT Labs Expo starter (see `.agents/BEST_PRACTICES.md`).
+These cases come from real defects in an earlier BT Labs starter (see `.agents/BEST_PRACTICES.md`).
 
-## Component tests (React Native Testing Library)
+## Component tests (Testing Library)
 
-Check the installed version first: read `@testing-library/react-native` in `package.json`.
-
-- v14 (React 19+): `render`, `fireEvent`, `rerender`, `act` and `renderHook` are async. `await` them.
-  Read `.agents/vendor/rn-testing-library/skills/react-native-testing/references/api-reference-v14.md`.
-- v13: `render` is synchronous. Read `.../references/api-reference-v13.md`.
+Check the installed Testing Library package and version in `package.json` and read its documentation for
+that version before using an API.
 
 Rules:
 
 - Query through `screen`, not through values destructured from `render()`.
 - Query priority: `getByRole` (with `{ name }`) > `getByLabelText` > `getByPlaceholderText` > `getByText` >
   `getByDisplayValue` > `getByTestId` (last resort). A `getByRole` query also checks accessibility.
-- Use `getBy*` when the element must exist, `queryBy*` only for `.not.toBeOnTheScreen()`, and `findBy*` for
+- Use `getBy*` when the element must exist, `queryBy*` only for `.not.toBeInTheDocument()`, and `findBy*` for
   elements that appear asynchronously (not `waitFor` around `getBy*`).
-- Prefer `userEvent` (`const user = userEvent.setup(); await user.press(...)`) over `fireEvent`. Use
+- Prefer `userEvent` (`const user = userEvent.setup(); await user.click(...)`) over `fireEvent`. Use
   `fireEvent` only for events `userEvent` does not support.
 - Inside `waitFor`: one assertion, no side effects, never an empty callback.
-- Do not wrap `render`, `fireEvent` or `userEvent` in `act()`, and do not call `cleanup()`; both are
-  automatic.
-- Use RNTL matchers (`toBeOnTheScreen`, `toBeDisabled`, `toHaveTextContent`, `toHaveAccessibleName`) instead
-  of reading props.
+- Do not wrap `render`, `fireEvent` or `userEvent` in `act()`; Testing Library does it. Call `cleanup()` only
+  if the runner setup does not do it automatically.
+- Use the jest-dom matchers (`toBeInTheDocument`, `toBeDisabled`, `toHaveTextContent`,
+  `toHaveAccessibleName`) instead of reading attributes.
 - Wrap providers with the `wrapper` render option in one shared test helper.
 
-Anti-pattern list: `.agents/vendor/rn-testing-library/skills/react-native-testing/references/anti-patterns.md`.
+## Browser end-to-end tests (local only)
 
-## End-to-end tests with Maestro (local only)
+A browser test runner is a new tool in a project: justify it in the task and pin its version. Runs stay on the
+local machine or the approved CI.
 
-Maestro is a new tool in a project: justify it in the task and record the pinned CLI version in the app's
-README. Runs stay on a local emulator or a connected device.
+- Do not use paid cloud runners or AI-driven assertions that upload screenshots to an external model.
+- Select elements by role and accessible name first, then by a stable test ID named by page and purpose
+  (`settings-export-button`). Never select by position, generated class names or screen coordinates.
+- Wait for conditions, not time: wait for an element, a URL or a network response. No fixed sleeps.
+- Tag a few critical flows as `smoke` and run that subset on every change.
+- Each flow starts from a known state (fresh browser context, seeded data) and does not depend on another
+  flow having run.
+- Run against a production build before a release, not only against the development server.
 
-- Do not use Maestro Cloud, its CI integrations, or the AI commands (`assertWithAI`,
-  `assertNoDefectsWithAI`, `extractTextWithAI`). The AI commands upload screenshots to an external model.
-- Select elements by `id`: Maestro maps a React Native `testID` to `id`. Name test IDs by screen and purpose
-  (`settings-export-button`), keep them stable, and never select by `index` or screen coordinates. Visible
-  text selectors are acceptable for fixed, non-translated labels.
-- Wait for conditions, not time: use `extendedWaitUntil` with `visible` and a `timeout` in milliseconds for
-  slow screens, and `waitForAnimationToEnd` after transitions. No fixed sleeps.
-- Tag flows in the flow header (`tags: [smoke]`) and run subsets with `maestro test <dir> --include-tags=smoke`.
-- Each flow starts from a known state (`launchApp` with cleared state, or seeded data) and does not depend on
-  another flow having run.
-- Run against a release-like build before a release, not only against a development build.
+## Release build guards
 
-Reference: https://docs.maestro.dev/llms.txt (selectors, wait commands, test discovery and tags).
+A guard that fails the release build on missing configuration or template values is tested by running it
+with the value deliberately missing.
 
-## Gradle build guards
-
-Test guards that run in `gradle.taskGraph.whenReady` (missing release signing, template values left in) with
-`gradlew --dry-run <task>`: it fails in seconds without compiling.
-
-- Simulate a missing property with an empty command-line value (`-PSOME_PROPERTY=`), which overrides
-  `gradle.properties` without editing it.
+- Simulate a missing value with an empty override on the command line or in the test's environment, without
+  editing the real configuration file.
 - If a settings file must be hidden, rename it, restore it in a `finally` block, and compare its hash after.
-- Check every task that can produce a release artifact (for example `bundleRelease`, `assembleRelease`,
-  `signReleaseBundle`, `packageReleaseBundle`), not only the one you usually run.
-- Never print signing values.
+- Check every command that can produce a release artifact, not only the one you usually run.
+- Never print secret values.
 
 ## Flaky tests
 
-Replace sleeps with waiting for the actual condition (`findBy*`, `waitFor`, Jest fake timers,
-`extendedWaitUntil`). A fixed delay is allowed only when the behavior under test is itself timing (debounce,
+Replace sleeps with waiting for the actual condition (`findBy*`, `waitFor`, fake timers, the browser
+runner's waits). A fixed delay is allowed only when the behavior under test is itself timing (debounce,
 timeout), and then use fake timers. A test that fails intermittently is a bug to investigate with the
 `debugging` skill, not to retry until green.
 
@@ -138,7 +126,7 @@ timeout), and then use fake timers. A test that fails intermittently is a bug to
 
 Before saying "done", "fixed" or "passing":
 
-1. Identify the command that proves the claim (tests, type check, lint, build, the device flow).
+1. Identify the command that proves the claim (tests, type check, lint, build, the browser flow).
 2. Run it fresh, in full, in this session. A run from earlier, from another agent or from another tree does
    not count.
 3. Read the whole output and the exit code. Count failures and warnings.
@@ -162,6 +150,5 @@ so explicitly and name what is unverified. Separate a working integration from a
 
 Sources: [obra/superpowers](https://github.com/obra/superpowers) test-driven-development,
 writing-good-tests, verification-before-completion (MIT, adapted);
-[callstack/react-native-testing-library](https://github.com/callstack/react-native-testing-library)
-`skills/react-native-testing` (MIT, adapted); Maestro rules written from
-[docs.maestro.dev](https://docs.maestro.dev/llms.txt) (facts only); BT Labs `.agents/BEST_PRACTICES.md`.
+[Testing Library](https://testing-library.com/docs/) query priority and user-event guidance (facts); BT Labs
+`.agents/BEST_PRACTICES.md`.

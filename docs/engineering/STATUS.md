@@ -6,13 +6,13 @@ Updated: 2026-12-12. I use this page to separate implemented behavior from plann
 
 | Capability | Evidence | Boundary |
 |---|---|---|
-| Agent roles and engineering skills | [Roles](../../.claude/agents/), [skills](../../.agents/skills/) and [case study](../../CASE_STUDY.md) | Roles are instructions coordinated through sessions; automatic role scheduling is planned |
+| Agent roles and engineering skills | [Roles](../../.claude/agents/) and [skills](../../.agents/skills/) | Roles are instructions coordinated through sessions; automatic role scheduling is planned |
 | Claude Code / Codex task runner | [TypeScript source](../../.agents/skills/agent-handoff/src/run-task.ts) | Starts CLI sessions; does not attach to existing editor chats |
 | Modular runtime | [Module ownership and dependencies](ARCHITECTURE.md) | CLI, workflow, provider access, processes, quota, terminal events and file state have separate owners; behavior and launch commands are preserved |
-| Quota-aware provider selection and handoff | Threshold monitoring, terminal-error classification and provider ordering in the runner | Successful continuation after a real automatic quota switch remains unverified |
+| Quota-aware provider selection and handoff | Threshold monitoring, terminal-error classification and provider ordering in the runner | Verified once on 2026-12-14: Claude checkpointed at 99% of its five-hour window and Codex finished the task. One run only; `--start` is a preference the runner may reorder by usage |
 | Checkpoints and approval-status handling | Atomic state writes, task status allowlist and fake-CLI regression tests | Narrative handoff still depends on the agent; state checks do not replace CLI/OS permissions |
 | Process lifecycle handling | Timeout/grace handling and process-tree termination tests | Only runner-owned child processes; normal OS permission checks still apply |
-| Real continuation by another provider | [Case study](../../CASE_STUDY.md) | I started the replacement session by hand; this was not automatic failover |
+| Real continuation by another provider | Private task handoffs | I started the replacement session by hand; this was not automatic failover |
 | Runner-owned verification of review requests | [V007 studio cases](#v007-studio-verification-2026-12-11), [manifest template](verification/deadline-calendar.manifest.json) | Opt-in per run with `-VerifyManifest`/`-VerifyRoot`; exercised with fake providers, not yet on a real agent task |
 
 [BT-agent-runtime](https://github.com/delimka/BT-agent-runtime) owns runtime development. The studio

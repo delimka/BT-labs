@@ -31,32 +31,31 @@ version: 0.1
 
 ## Monetization
 
-- Free:
-- Pro (one-time / subscription, price):
-- Ads (formats and placements):
+- Who pays (client project, subscription, one-time fee):
+- Price and what it includes:
 
 ## Non-functional requirements
 
-- Works offline. Data stored on device (SQLite).
-- Cold start under 2 seconds on a mid-range device.
+- Supported browsers and screen sizes:
+- Performance target (with how it is measured):
 - Languages:
-- Minimum Android version:
+- Accessibility target (WCAG level):
 
-## Store and compliance
+## Compliance
 
 - Privacy policy: what data is collected and why
-- Data safety answers (including AdMob / Firebase SDKs)
-- Content rating and target audience
-- Permissions requested and why each one is needed
+- Cookies and consent: which cookies or trackers, and whether consent is needed
+- Personal data: where it is stored, who processes it, retention
+- Target audience (adults only, or minors)
 
 ## Success metrics (first 60 days)
 
 | Metric | Target |
 |---|---|
-| Installs | |
-| Day-7 retention | |
-| Pro conversion | |
-| Crash-free users | > 99% |
+| Active users or clients | |
+| Paying users or clients | |
+| Revenue | |
+| Error rate | |
 
 ## Founder approval
 
