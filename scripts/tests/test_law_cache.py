@@ -173,6 +173,53 @@ class DownloadTests(CacheTestCase):
         self.assertIn("'lt', expected 'en'", meta["failed_urls"][0])
 
 
+def rt_json(act_id: int, status: str, start: str, end: str | None, translation: int | None) -> lc.Response:
+    data = {"kehtivId": act_id, "aktiStaatus": status, "tolkeSeosId": translation,
+            "aktiParameetrid": {"kehtivuseAlgus": start, "kehtivuseLopp": end, "pealkiri": "Act"}}
+    return ok(json.dumps(data).encode(), "application/json")
+
+
+class TranslationTests(CacheTestCase):
+    EN = "https://www.riigiteataja.ee/public-api/api/v1/en/akt/"
+    ET = "https://www.riigiteataja.ee/public-api/api/v1/akt/"
+
+    def source(self) -> None:
+        src = dict(RT_SOURCE, id="ee-en-act", url=f"{self.EN}504122020003/blob-html", alt_urls=[])
+        self.sources.write_text(json.dumps([src]), encoding="utf-8")
+
+    def test_expired_translation_moves_to_current_translation(self) -> None:
+        self.source()
+        web = FakeWeb({
+            f"{self.EN}504122020003?leiaKehtiv=true": rt_json(504122020003, "KEHTINUD", "2020-12-13T22:00:00Z",
+                                                              "2021-04-29T21:00:00Z", 104122020004),
+            f"{self.ET}104122020004?leiaKehtiv=true": rt_json(104122026039, "KEHTIV", "2026-12-13T22:00:00Z",
+                                                             None, 515122026001),
+            f"{self.EN}515122026001?leiaKehtiv=true": rt_json(515122026001, "KEHTIV", "2026-12-13T22:00:00Z",
+                                                             None, 104122026039),
+            f"{self.EN}515122026001/blob-html": ok(fixture("eu_act.xhtml")),
+        })
+        code, out, _ = self.run_main(["--json"], web)
+        self.assertEqual(code, 0, out)
+        result = json.loads(out)[0]
+        self.assertEqual(result["version_in_force"], "2026-12-14")
+        self.assertIsNone(result["warning"])
+
+    def test_expired_translation_without_successor_is_kept_with_warning(self) -> None:
+        self.source()
+        web = FakeWeb({
+            f"{self.EN}504122020003?leiaKehtiv=true": rt_json(504122020003, "KEHTINUD", "2020-12-13T22:00:00Z",
+                                                              "2021-04-29T21:00:00Z", 104122020004),
+            f"{self.ET}104122020004?leiaKehtiv=true": rt_json(104122026039, "KEHTIV", "2026-12-13T22:00:00Z",
+                                                             None, None),
+            f"{self.EN}504122020003/blob-html": ok(fixture("eu_act.xhtml")),
+        })
+        code, out, _ = self.run_main(["--json"], web)
+        self.assertEqual(code, 0, out)
+        result = json.loads(out)[0]
+        self.assertEqual(result["version_valid_until"], "2021-04-30")
+        self.assertIn("Estonian version in force: 104122026039 from 2026-12-14", result["warning"])
+
+
 class CheckTests(CacheTestCase):
     def test_check_unchanged_by_hash(self) -> None:
         web = rt_web(fixture("rt_act_v1.html"))

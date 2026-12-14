@@ -210,23 +210,32 @@ def find_pdftotext() -> str | None:
 
 
 def pdf_to_text(raw: bytes) -> tuple[str | None, str]:
-    """Return (text or None, extraction status)."""
+    """Return (text or None, extraction status).
+
+    Runs `pdftotext -layout` first. Official Journal PDFs are set in two columns, which -layout prints side
+    by side, so article headings share lines with the other column. The reading-order extraction is used
+    instead when it finds more sections.
+    """
     tool = find_pdftotext()
     if not tool:
         return None, "pending: pdftotext not found (install Poppler), raw PDF stored"
     with tempfile.TemporaryDirectory() as tmp:
-        pdf, out = Path(tmp, "in.pdf"), Path(tmp, "out.txt")
+        pdf = Path(tmp, "in.pdf")
         pdf.write_bytes(raw)
-        try:
-            subprocess.run(
-                [tool, "-layout", "-enc", "UTF-8", str(pdf), str(out)],
-                check=True, capture_output=True, timeout=180,
-            )
-        except subprocess.TimeoutExpired:
-            return None, "pending: pdftotext timed out"
-        except subprocess.CalledProcessError as err:
-            return None, f"pending: pdftotext failed ({err.stderr.decode(errors='replace').strip()[:200]})"
-        return normalize_lines(out.read_text(encoding="utf-8", errors="replace")), "ok (pdftotext -layout)"
+        texts: dict[str, str] = {}
+        for mode in ("-layout", "-raw"):
+            out = Path(tmp, f"out{mode}.txt")
+            try:
+                subprocess.run([tool, mode, "-enc", "UTF-8", str(pdf), str(out)],
+                               check=True, capture_output=True, timeout=180)
+            except subprocess.TimeoutExpired:
+                return None, "pending: pdftotext timed out"
+            except subprocess.CalledProcessError as err:
+                return None, f"pending: pdftotext failed ({err.stderr.decode(errors='replace').strip()[:200]})"
+            texts[mode] = normalize_lines(out.read_text(encoding="utf-8", errors="replace"))
+    if len(split_sections(texts["-raw"])) > len(split_sections(texts["-layout"])):
+        return texts["-raw"], "ok (pdftotext -raw; -layout mixed the columns)"
+    return texts["-layout"], "ok (pdftotext -layout)"
 
 
 def kind_of(content_type: str, raw: bytes) -> str:
@@ -423,28 +432,53 @@ def _local_date(iso: str | None) -> str | None:
     return (moment + dt.timedelta(hours=3)).date().isoformat()
 
 
-def resolve_riigiteataja(url: str, fetch: Fetcher) -> tuple[str, dict[str, object]] | None:
-    """Map a Riigi Teataja act URL to the full-text blob of the version in force today."""
-    m = RT_ID.search(url)
-    if not m or url.lower().endswith(".pdf"):
-        return None
-    lang_part, act_id = m.group(1) or "", m.group(2)
+def _rt_metadata(lang_part: str, act_id: str, fetch: Fetcher) -> dict:  # type: ignore[type-arg]
     resp = fetch(f"{RT_API}{lang_part}akt/{act_id}?leiaKehtiv=true", {"Accept": "application/json"})
     try:
         data = json.loads(resp.body.decode("utf-8"))
-        current = str(data["kehtivId"])
+        str(data["kehtivId"])
     except (ValueError, KeyError, TypeError) as err:
         raise FetchError(f"Riigi Teataja metadata for {act_id} unreadable ({err})") from None
+    return data  # type: ignore[no-any-return]
+
+
+def _rt_info(data: dict) -> dict[str, object]:  # type: ignore[type-arg]
     params = data.get("aktiParameetrid") or {}
-    info = {
-        "requested_act_id": act_id,
-        "act_id": current,
+    return {
+        "act_id": str(data["kehtivId"]),
         "title_found": params.get("pealkiri"),
         "status_found": data.get("aktiStaatus"),
         "version_in_force": _local_date(params.get("kehtivuseAlgus")),
         "version_valid_until": _local_date(params.get("kehtivuseLopp")),
     }
-    return f"{RT_API}{lang_part}akt/{current}/blob-html", info
+
+
+def resolve_riigiteataja(url: str, fetch: Fetcher) -> tuple[str, dict[str, object]] | None:
+    """Map a Riigi Teataja act URL to the full-text blob of the version in force today.
+
+    Estonian texts: `?leiaKehtiv=true` returns the version in force. English translations do not move
+    forward that way, so an expired translation is followed to its Estonian original, the original's
+    current version, and that version's translation. When no current translation exists, the expired
+    one is kept and a warning names the current Estonian version.
+    """
+    m = RT_ID.search(url)
+    if not m or url.lower().endswith(".pdf"):
+        return None
+    lang_part, act_id = m.group(1) or "", m.group(2)
+    data = _rt_metadata(lang_part, act_id, fetch)
+    info = {"requested_act_id": act_id, **_rt_info(data)}
+    if lang_part and data.get("aktiStaatus") != "KEHTIV" and data.get("tolkeSeosId"):
+        original = _rt_metadata("", str(data["tolkeSeosId"]), fetch)
+        orig = _rt_info(original)
+        translation = original.get("tolkeSeosId")
+        if translation and str(translation) != info["act_id"]:
+            newer = _rt_info(_rt_metadata(lang_part, str(translation), fetch))
+            if newer["status_found"] == "KEHTIV":
+                info.update(newer)
+        if info["status_found"] != "KEHTIV":
+            info["warning"] = (f"English translation not in force (valid until {info['version_valid_until']}); "
+                               f"Estonian version in force: {orig['act_id']} from {orig['version_in_force']}")
+    return f"{RT_API}{lang_part}akt/{info['act_id']}/blob-html", info
 
 
 def version_from_celex(url: str) -> str | None:
@@ -525,7 +559,8 @@ def process_source(source: dict, cache: Path, fetch: Fetcher, check: bool, resol
             index["last_checked"] = now_utc()
             folder.mkdir(parents=True, exist_ok=True)
             write_json(index_path, index)
-            return Result(sid, "unchanged", f"HTTP 304 for {extra['url_used']}", latest_meta)
+            return Result(sid, "unchanged", f"HTTP 304 for {extra['url_used']} {extra.get('warning') or ''}".strip(),
+                          latest_meta)
         content_type = resp.headers.get("content-type", "")
         text, declared, extraction = extract_text(resp.body, content_type)
         language = detect_language(text) if text else (declared or "unknown")
@@ -536,7 +571,8 @@ def process_source(source: dict, cache: Path, fetch: Fetcher, check: bool, resol
         if latest_meta and latest_meta.get("sha256") == sha:
             index["last_checked"] = now_utc()
             write_json(index_path, index)
-            return Result(sid, "unchanged", f"same SHA-256 from {extra['url_used']}", latest_meta)
+            return Result(sid, "unchanged",
+                          f"same SHA-256 from {extra['url_used']} {extra.get('warning') or ''}".strip(), latest_meta)
 
         version = (extra.get("version_in_force") or version_from_celex(str(extra["url_used"]))
                    or source.get("version_in_force"))
@@ -592,7 +628,7 @@ def process_source(source: dict, cache: Path, fetch: Fetcher, check: bool, resol
         index["latest"] = key
         index["last_checked"] = now_utc()
         write_json(index_path, index)
-        return Result(sid, status, key, meta)
+        return Result(sid, status, f"{key} {meta.get('warning') or ''}".strip(), meta)
     return Result(sid, "error", " | ".join(errors) or "no URLs")
 
 
@@ -621,7 +657,7 @@ def show_section(cache: Path, sid: str, provision: str, version: str | None) -> 
         return 1
     lines = (vdir / "text.txt").read_text(encoding="utf-8").splitlines()
     print(f"# {meta.get('title')} | {key} | in force from {meta.get('version_in_force')}"
-          f" until {meta.get('version_valid_until')} | {meta.get('url_used')}")
+          f" until {meta.get('version_valid_until') or 'no end date'} | {meta.get('url_used')}")
     for s in hits:
         print(f"\n## [{s['anchor']}]")
         print("\n".join(lines[int(s["start_line"]) - 1 : int(s["end_line"])]).rstrip())
@@ -697,7 +733,8 @@ def main(argv: list[str] | None = None, fetch: Fetcher = http_get) -> int:
                            "language": (r.meta or {}).get("language"),
                            "version_in_force": (r.meta or {}).get("version_in_force"),
                            "version_valid_until": (r.meta or {}).get("version_valid_until"),
-                           "provisions_found": (r.meta or {}).get("provisions_found")} for r in results],
+                           "provisions_found": (r.meta or {}).get("provisions_found"),
+                           "warning": (r.meta or {}).get("warning")} for r in results],
                          ensure_ascii=False, indent=2))
     return 1 if any(r.status == "error" for r in results) else 0
 
