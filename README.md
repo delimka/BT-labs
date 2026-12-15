@@ -100,6 +100,23 @@ from the agents' own mistakes.
 The system is used in my own projects. I have not established adoption by an external team or measured a
 business time-saving claim. Nothing built this way has earned money yet.
 
+## Use the skills in a new project
+
+One command copies the studio's skills, vendored reference skills, best practices and role files into a project,
+and sets up the agent runtime there:
+
+```sh
+python <path-to-BT-labs>/scripts/install_studio.py <project-folder>
+python <path-to-BT-labs>/scripts/install_studio.py <project-folder> --update
+```
+
+Files come from a committed studio revision (`--commit`, default `HEAD`). Skills go to `.agents/skills/` (Codex)
+and `.claude/skills/` (Claude Code), roles to `.claude/agents/`. A starter `AGENTS.md` and `CLAUDE.md` are created
+only when missing and then belong to the project. `studio.lock.json` records the commit and each file's digest:
+`--update` replaces unchanged files, removes dropped ones and stops on files changed in the project (`--force`
+replaces them). In a Git repository with Node.js it runs the runtime's `--init` (`--no-init` skips it).
+Tests: `python -m unittest scripts/tests/test_install_studio.py`.
+
 ## Run the runner tests
 
 Requires Node.js 22.18+ and Git; nothing to install. The tests use fake local CLIs; no model calls, accounts
