@@ -35,8 +35,8 @@ commands that work on this studio's machine.
 
 | Tool | Location | Check |
 |---|---|---|
-| npm `docx` 9.16.2, pinned with lockfile | `C:/dev/doc-tools/node_modules` | `NODE_PATH=C:/dev/doc-tools/node_modules node -e "require('docx')"` |
-| Python venv: pypdf, pdfplumber, reportlab (pins in `requirements.lock.txt`) | `C:/dev/doc-tools/.venv/Scripts/python.exe` | `... -c "import pypdf, pdfplumber, reportlab"` |
+| npm `docx` 9.16.2, pinned with lockfile | `%USERPROFILE%/Desktop/Work projectes/doc-tools/node_modules` | `NODE_PATH="$USERPROFILE/Desktop/Work projectes/doc-tools/node_modules" node -e "require('docx')"` (Git Bash) |
+| Python venv: pypdf, pdfplumber, reportlab (pins in `requirements.lock.txt`) | `%USERPROFILE%/Desktop/Work projectes/doc-tools/.venv/Scripts/python.exe` | `... -c "import pypdf, pdfplumber, reportlab"` |
 | Pandoc 3.14 | `%LOCALAPPDATA%/Pandoc/pandoc.exe` (on PATH) | `pandoc --version` |
 | LibreOffice 26.8 | `C:/Program Files/LibreOffice/program/soffice.com` | `soffice.com --version` |
 | Poppler 26.09 (`pdftotext`, `pdftoppm`) | `%LOCALAPPDATA%/Microsoft/WinGet/Packages/oschwartz10612.Poppler_*/poppler-*/Library/bin` (on PATH) | `pdftoppm -v` |
@@ -51,7 +51,7 @@ commands that work on this studio's machine.
 
 Write a small Node script with docx-js (API and pitfalls: vendored `docx/SKILL.md`). Set A4 explicitly
 (`width: 11906, height: 16838`), the document `title` and `creator` (the company, from the owner), and real
-Word numbering for lists. Run it with `NODE_PATH=C:/dev/doc-tools/node_modules node make.js` from a folder
+Word numbering for lists. Run it with `NODE_PATH="$USERPROFILE/Desktop/Work projectes/doc-tools/node_modules" node make.js` (Git Bash) from a folder
 outside the repository. For simple text, `pandoc draft.md -o draft.docx` is enough; add
 `--reference-doc=<styled template>.docx` to reuse a template's styles.
 
