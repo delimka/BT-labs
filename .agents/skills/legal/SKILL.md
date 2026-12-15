@@ -14,9 +14,17 @@ ask for it, never write a placeholder or guess.
 1. Run `python -B scripts/law_cache.py --check --older-than 30` (no shell: ask the CTO). Stale or changed entries
    must be refreshed first.
 2. Read the provision itself: `python -B scripts/law_cache.py --section <id> "<provision>"`. Never answer from memory
-   or from an earlier summary, including the index in `docs/research/2026-12-14-legal-source-index.md`.
-3. Cite act, section, cache version and the date read. Re-read before any document is sent or published.
+   or from an earlier summary, including any local source index. The source list is `scripts/legal-sources.json`.
+3. Cite act, section, cache version and the date read. Before any document is sent or published, run `--check`
+   again and re-read the provisions it relies on.
 4. Several acts in the cache end on 2026-12-31 (LOA, Accounting Act, VAT Act). Recheck in January 2027.
+
+Verified against (read 2026-12-14 and 2026-12-15): LOA `2026-12-14_et_6b1b5cc0` (s 52-56^4, s 106, s 645(3));
+CPA `2026-12-14_et_79cddb9e`; ECA `2026-12-14_et_fdcc1e72`; ISSA `2026-08-18_et_2a216264`; PDPA
+`2026-10-01_et_1dd1759f`; Copyright Act `2025-10-01_et_55ec9dda`; GDPR `2016-05-04_en_a681ff22`; ePrivacy Directive
+`2009-12-19_en_c2924162`; Commission Decision 2011/833 `2011-12-14_en_2d5bc877`.
+Not verified: current guidance of the Data Protection Inspectorate (AKI); the EUR-Lex legal notice; CPA s 16 beyond
+point 4^2; texts in force from 2027-01-01. Treat statements on these as unverified.
 
 ## What needs a licensed lawyer or accountant
 
@@ -66,8 +74,8 @@ Check parties, scope and acceptance, payment terms, liability, termination, data
 
 ## Distance contracts and withdrawal
 
-Applies to trader-to-consumer contracts only (LOA s 52(1)), not to business-to-business. Google Play purchases are
-run by Google; a direct web shop is not.
+Applies to trader-to-consumer contracts only (LOA s 52(1)), not to business-to-business. A sale made through a
+marketplace or app store may leave the platform as the trader; a direct web shop leaves the studio as the trader.
 - Pre-contract information: LOA s 54(1) (identity, price with taxes, main features, withdrawal conditions and form,
   point 13^1 where the withdrawal button is). The trader must prove it was given (s 54(10)). Confirm the contract
   on a durable medium by the time delivery or service starts (s 55(1)).

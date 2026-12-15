@@ -98,8 +98,8 @@ QPDF="C:/Program Files/qpdf/bin/qpdf.exe"
 `.agents/vendor/anthropic-skills/skills/pdf/SKILL.md`, `REFERENCE.md`, `FORMS.md` (pypdf, pdfplumber,
 reportlab, forms). BT Labs rules above win. Known gaps on this machine:
 
-- `docx/scripts/office/validate.py`, `merge_runs.py`, `comment.py` need `lxml` and `defusedxml`, which are not
-  in the venv; `pdf/scripts/convert_pdf_to_images.py` needs `pdf2image` (use `pdftoppm` instead). Adding them
-  needs a pinned update of `requirements.lock.txt`, approved by the CTO.
+- `docx/scripts/office/validate.py`, `merge_runs.py`, `comment.py` use `lxml` 6.2.1 and `defusedxml` 0.7.1;
+  `pdf/scripts/convert_pdf_to_images.py` uses `pdf2image` 1.17.1. All three are in the venv and pinned in
+  `requirements.lock.txt`; any further package needs a pinned update approved by the CTO.
 - The ISO, Ecma and Microsoft XSD schemas are not vendored (licence), so `validate.py` XSD checks fail. Check
   a DOCX by opening it in LibreOffice and rendering it instead.
