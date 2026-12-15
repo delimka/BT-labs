@@ -32,6 +32,7 @@ import difflib
 import glob
 import hashlib
 import html.parser
+import http.client
 import json
 import os
 import re
@@ -47,11 +48,13 @@ from pathlib import Path
 from typing import Callable
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SOURCES = REPO_ROOT / "docs" / "research" / "2026-12-14-legal-sources.json"
+DEFAULT_SOURCES = REPO_ROOT / "scripts" / "legal-sources.json"
 DEFAULT_CACHE = REPO_ROOT / "knowledge" / "laws"
 USER_AGENT = "bt-labs-law-cache/1.0"
 TIMEOUT_SECONDS = 60
 MAX_BYTES = 64 * 1024 * 1024
+# Source ids and version keys become folder names; nothing else is accepted.
+SAFE_KEY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 ACCEPT = "application/xhtml+xml, text/html;q=0.9, application/xml;q=0.8, application/pdf;q=0.5, */*;q=0.1"
 
 
@@ -75,6 +78,8 @@ Fetcher = Callable[[str, dict[str, str]], Response]
 
 def http_get(url: str, headers: dict[str, str], timeout: float = TIMEOUT_SECONDS) -> Response:
     """GET with a timeout. Returns 200 and 304 responses; raises FetchError for anything else."""
+    if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+        raise FetchError(f"{url}: only http and https URLs are fetched")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **headers})
     deadline = time.monotonic() + timeout * 5
     try:
@@ -92,6 +97,9 @@ def http_get(url: str, headers: dict[str, str], timeout: float = TIMEOUT_SECONDS
                     raise FetchError(f"{url}: download took longer than {timeout * 5:.0f} s")
                 chunks.append(chunk)
             hdrs = {k.lower(): v for k, v in resp.headers.items()}
+            expected = hdrs.get("content-length", "").strip()
+            if expected.isdigit() and "content-encoding" not in hdrs and size != int(expected):
+                raise FetchError(f"{url}: incomplete response ({size} of {expected} bytes)")
             return Response(resp.status, resp.geturl(), hdrs, b"".join(chunks))
     except urllib.error.HTTPError as err:
         if err.code == 304:
@@ -99,6 +107,10 @@ def http_get(url: str, headers: dict[str, str], timeout: float = TIMEOUT_SECONDS
         raise FetchError(f"{url}: HTTP {err.code} {err.reason}") from None
     except urllib.error.URLError as err:
         raise FetchError(f"{url}: cannot connect ({err.reason})") from None
+    except http.client.IncompleteRead as err:
+        raise FetchError(f"{url}: incomplete response ({len(err.partial)} bytes received)") from None
+    except http.client.HTTPException as err:
+        raise FetchError(f"{url}: HTTP protocol error ({type(err).__name__})") from None
     except TimeoutError:
         raise FetchError(f"{url}: timed out after {timeout:.0f} s") from None
     except OSError as err:
@@ -417,7 +429,8 @@ def candidate_urls(source: dict[str, object]) -> list[str]:
         celex = re.search(r"CELEX(?::|%3A)([0-9A-Z()-]+)", url, re.I)
         if "eur-lex.europa.eu" in url and celex:
             # EUR-Lex answers scripted clients with an empty 202; the Publications Office serves the same text.
-            extra.append(f"http://publications.europa.eu/resource/celex/{celex.group(1).upper()}")
+            path = f"publications.europa.eu/resource/celex/{celex.group(1).upper()}"
+            extra += [f"https://{path}", f"http://{path}"]
     return list(dict.fromkeys(urls + extra))
 
 
@@ -576,7 +589,7 @@ def process_source(source: dict, cache: Path, fetch: Fetcher, check: bool, resol
 
         version = (extra.get("version_in_force") or version_from_celex(str(extra["url_used"]))
                    or source.get("version_in_force"))
-        key = f"{version or 'undated'}_{language}_{sha[:8]}"
+        key = re.sub(r"[^A-Za-z0-9._-]", "-", f"{version or 'undated'}_{language}_{sha[:8]}")
         vdir = folder / key
         vdir.mkdir(parents=True, exist_ok=True)
         ext = {"pdf": ".pdf", "html": ".html", "xml": ".xml", "txt": ".txt"}.get(kind_of(content_type, resp.body), ".bin")
@@ -636,6 +649,10 @@ def process_source(source: dict, cache: Path, fetch: Fetcher, check: bool, resol
 
 
 def show_section(cache: Path, sid: str, provision: str, version: str | None) -> int:
+    for value in (sid, version):
+        if value is not None and not SAFE_KEY.match(value):
+            print(f"error: invalid source id or version {value!r}", file=sys.stderr)
+            return 2
     folder = cache / sid
     if not (folder / "index.json").exists():
         print(f"error: '{sid}' is not cached in {cache}; run law_cache.py first", file=sys.stderr)
@@ -655,7 +672,11 @@ def show_section(cache: Path, sid: str, provision: str, version: str | None) -> 
         print(f"error: no section {anchors or provision!r} in {sid} {key} "
               f"({len(sections)} sections; first: {hint})", file=sys.stderr)
         return 1
-    lines = (vdir / "text.txt").read_text(encoding="utf-8").splitlines()
+    text_path = vdir / "text.txt"
+    if not text_path.exists():
+        print(f"error: {sid} {key} has no extracted text (raw file only)", file=sys.stderr)
+        return 2
+    lines = text_path.read_text(encoding="utf-8").splitlines()
     print(f"# {meta.get('title')} | {key} | in force from {meta.get('version_in_force')}"
           f" until {meta.get('version_valid_until') or 'no end date'} | {meta.get('url_used')}")
     for s in hits:
@@ -700,6 +721,8 @@ def main(argv: list[str] | None = None, fetch: Fetcher = http_get) -> int:
     ap.add_argument("--list", action="store_true", help="list cached sources")
     ap.add_argument("--json", action="store_true", help="print results as JSON")
     args = ap.parse_args(argv)
+    if args.older_than is not None and not args.check:
+        ap.error("--older-than needs --check")
 
     if args.section:
         return show_section(args.cache, args.section[0], args.section[1], args.version)
@@ -708,7 +731,11 @@ def main(argv: list[str] | None = None, fetch: Fetcher = http_get) -> int:
     try:
         sources = json.loads(args.sources.read_text(encoding="utf-8"))
     except (OSError, ValueError) as err:
-        print(f"error: cannot read source list {args.sources}: {err}", file=sys.stderr)
+        print(f"error: cannot read source list {args.sources}: {err}; pass one with --sources", file=sys.stderr)
+        return 2
+    bad = [str(s.get("id")) for s in sources if not SAFE_KEY.match(str(s.get("id", "")))]
+    if bad:
+        print(f"error: invalid source id(s): {', '.join(bad)}", file=sys.stderr)
         return 2
     if args.only:
         unknown = set(args.only) - {s["id"] for s in sources}

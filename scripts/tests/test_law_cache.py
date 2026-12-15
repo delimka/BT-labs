@@ -43,7 +43,7 @@ EU_SOURCE = {
 }
 RT_META_URL = "https://www.riigiteataja.ee/public-api/api/v1/akt/130062026129?leiaKehtiv=true"
 RT_BLOB_URL = "https://www.riigiteataja.ee/public-api/api/v1/akt/130062026129/blob-html"
-CELEX_URL = "http://publications.europa.eu/resource/celex/32002L0058"
+CELEX_URL = "https://publications.europa.eu/resource/celex/32002L0058"
 
 
 def fixture(name: str) -> bytes:
@@ -307,6 +307,16 @@ class SectionTests(CacheTestCase):
         self.assertEqual(code, 2)
         self.assertIn("not cached", err)
 
+    def test_section_rejects_path_like_id_and_version(self) -> None:
+        for args in (["--section", "../ee-test-act", "s 1"], ["--section", "ee-test-act", "s 1", "--version", "..\\x"]):
+            code, _, err = self.run_main(args, FakeWeb({}))
+            self.assertEqual(code, 2, args)
+            self.assertIn("invalid", err)
+
+    def test_older_than_without_check_is_refused(self) -> None:
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            lc.main(["--older-than", "30"], FakeWeb({}))
+
 
 class ParsingTests(unittest.TestCase):
     def test_parse_provisions(self) -> None:
@@ -392,6 +402,13 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        elif self.path == "/short":
+            self.send_response(200)
+            self.send_header("Content-Length", "1000")
+            self.end_headers()
+            self.wfile.write(b"x" * 18)
+            self.wfile.flush()
+            self.close_connection = True
         elif self.path == "/slow":
             time.sleep(1.5)
             self.send_response(200)
@@ -430,6 +447,14 @@ class HttpGetTests(unittest.TestCase):
     def test_http_error_is_readable(self) -> None:
         with self.assertRaisesRegex(lc.FetchError, "HTTP 500"):
             lc.http_get(f"{self.base}/fail", {})
+
+    def test_incomplete_body_is_an_error(self) -> None:
+        with self.assertRaisesRegex(lc.FetchError, "incomplete response"):
+            lc.http_get(f"{self.base}/short", {})
+
+    def test_non_http_scheme_is_refused(self) -> None:
+        with self.assertRaisesRegex(lc.FetchError, "only http and https"):
+            lc.http_get("file:///etc/passwd", {})
 
     def test_timeout(self) -> None:
         with self.assertRaisesRegex(lc.FetchError, "timed out"):
