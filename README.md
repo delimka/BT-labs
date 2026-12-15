@@ -117,6 +117,8 @@ only when missing and then belong to the project. `studio.lock.json` records the
 replaces them). In a Git repository with Node.js it runs the runtime's `--init` (`--no-init` skips it).
 Tests: `python -m unittest scripts/tests/test_install_studio.py`.
 
+Configuring and running agents on a task after the install: [docs/playbooks/agent-runs.md](docs/playbooks/agent-runs.md).
+
 ## Run the runner tests
 
 Requires Node.js 22.18+ and Git; nothing to install. The tests use fake local CLIs; no model calls, accounts
