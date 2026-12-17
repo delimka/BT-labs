@@ -42,6 +42,26 @@ Licence texts follow the entries.
 - Used in: `design` (design process: purpose, direction, then build and review)
 - Changes: no file was redistributed. The BT Labs skill is a new text that adapts the process steps.
 
+### anthropics/skills (docx, pdf)
+
+- Upstream: https://github.com/anthropics/skills (commit c82f95b)
+- Files: `skills/docx/` and `skills/pdf/`, copied unchanged with their `LICENSE.txt` into
+  `.agents/vendor/anthropic-skills/skills/`, except the schema files listed below
+- Licence: Apache License 2.0 (per-folder `LICENSE.txt`). Copyright Anthropic, PBC
+- Used in: `documents` (points to them for DOCX and PDF details; BT Labs rules are written in our own words)
+- Schema files under `docx/scripts/office/schemas/` (checked 2026-12-14). None of them carries its own
+  copyright or licence header.
+  - `ISO-IEC29500-4_2016/` (ISO/IEC 29500-4:2016 schemas, including a copy of W3C `xml.xsd`): not vendored.
+    ISO/IEC 29500 documents are "all rights reserved" and we found no grant that allows redistribution.
+  - `ecma/fouth-edition/` (ECMA-376 OPC schemas): not vendored. The Ecma text copyright licence allows copies
+    only if the Ecma copyright notice and licence are included on every copy; these files carry neither.
+  - `microsoft/` (Word extension schemas): not vendored. Microsoft's terms were not verified, and every file
+    imports the excluded `ISO-IEC29500-4_2016/wml.xsd`, so they cannot work alone.
+  - `mce/mc.xsd`: vendored. Its own comment says it is a modified version of the docx4j
+    `markup-compatibility-2006-MINIMAL.xsd` (docx4j is Apache-2.0).
+  - Effect: XSD checks in `docx/scripts/office/validate.py` cannot run. The other vendored scripts do not use
+    the schemas.
+
 ### OWASP Top 10 and ASVS (reference only)
 
 - Upstream: https://owasp.org/www-project-top-ten/, https://owasp.org/www-project-application-security-verification-standard/

@@ -1,0 +1,208 @@
+[
+  {
+    "id": "ee-electronic-communications-act",
+    "title": "Elektroonilise side seadus (Electronic Communications Act)",
+    "jurisdiction": "EE",
+    "url": "https://www.riigiteataja.ee/public-api/api/v1/akt/104122026030/blob-html",
+    "alt_urls": [
+      "https://www.riigiteataja.ee/akt/104122026030"
+    ],
+    "version_in_force": "2026-12-14",
+    "provisions": [
+      "s 103",
+      "s 103^1(1)-(6)"
+    ],
+    "reuse_terms_url": null
+  },
+  {
+    "id": "ee-personal-data-protection-act",
+    "title": "Isikuandmete kaitse seadus (Personal Data Protection Act)",
+    "jurisdiction": "EE",
+    "url": "https://www.riigiteataja.ee/public-api/api/v1/akt/130062026052/blob-html",
+    "alt_urls": [
+      "https://www.riigiteataja.ee/akt/130062026052"
+    ],
+    "version_in_force": "2026-10-01",
+    "provisions": [
+      "s 8 (child consent, age 13)",
+      "s 65 (fines for GDPR Art 5-7, 9 breaches)"
+    ],
+    "reuse_terms_url": null
+  },
+  {
+    "id": "ee-vat-act",
+    "title": "Käibemaksuseadus (Value-Added Tax Act)",
+    "jurisdiction": "EE",
+    "url": "https://www.riigiteataja.ee/public-api/api/v1/akt/130062026129/blob-html",
+    "alt_urls": [
+      "https://www.riigiteataja.ee/akt/130062026129"
+    ],
+    "version_in_force": "2026-10-01",
+    "provisions": [
+      "s 36(1)(1)",
+      "s 37(1)-(11)"
+    ],
+    "reuse_terms_url": null
+  },
+  {
+    "id": "ee-accounting-act",
+    "title": "Raamatupidamise seadus (Accounting Act)",
+    "jurisdiction": "EE",
+    "url": "https://www.riigiteataja.ee/public-api/api/v1/en/akt/510072025005/blob-html",
+    "alt_urls": [
+      "https://www.riigiteataja.ee/akt/110072025003",
+      "https://www.riigiteataja.ee/public-api/api/v1/akt/110072025003/blob-html"
+    ],
+    "version_in_force": "2025-07-20",
+    "provisions": [
+      "s 7",
+      "s 7^1",
+      "s 12"
+    ],
+    "reuse_terms_url": null
+  },
+  {
+    "id": "ee-law-of-obligations-act",
+    "title": "Võlaõigusseadus (Law of Obligations Act)",
+    "jurisdiction": "EE",
+    "url": "https://www.riigiteataja.ee/public-api/api/v1/akt/104122026017/blob-html",
+    "alt_urls": [
+      "https://www.riigiteataja.ee/akt/104122026017"
+    ],
+    "version_in_force": "2026-12-14",
+    "provisions": [
+      "s 52-56^4",
+      "s 82^1",
+      "s 99",
+      "s 100-104",
+      "s 112",
+      "s 116",
+      "s 619-631 (contract of mandate / services)",
+      "s 635-646 (contract for work)"
+    ],
+    "reuse_terms_url": null
+  },
+  {
+    "id": "ee-information-society-services-act",
+    "title": "Infoühiskonna teenuse seadus (Information Society Services Act)",
+    "jurisdiction": "EE",
+    "url": "https://www.riigiteataja.ee/public-api/api/v1/akt/111072026089/blob-html",
+    "alt_urls": [
+      "https://www.riigiteataja.ee/akt/111072026089"
+    ],
+    "version_in_force": "2026-08-18",
+    "provisions": [
+      "s 5",
+      "s 15"
+    ],
+    "reuse_terms_url": null
+  },
+  {
+    "id": "ee-copyright-act",
+    "title": "Autoriõiguse seadus (Copyright Act)",
+    "jurisdiction": "EE",
+    "url": "https://www.riigiteataja.ee/public-api/api/v1/akt/112072025009/blob-html",
+    "alt_urls": [
+      "https://www.riigiteataja.ee/akt/112072025009.pdf"
+    ],
+    "version_in_force": "2025-10-01",
+    "provisions": [
+      "s 5 point 3",
+      "s 5 point 4"
+    ],
+    "reuse_terms_url": null
+  },
+  {
+    "id": "ee-consumer-protection-act",
+    "title": "Tarbijakaitseseadus (Consumer Protection Act)",
+    "jurisdiction": "EE",
+    "url": "https://www.riigiteataja.ee/public-api/api/v1/akt/104122026039/blob-html",
+    "alt_urls": [
+      "https://www.riigiteataja.ee/akt/104122026039"
+    ],
+    "version_in_force": "2026-12-14",
+    "provisions": [
+      "s 2(1)",
+      "s 7",
+      "s 8",
+      "s 13-16",
+      "s 16(8) points 4, 4^1, 4^2",
+      "s 18(4)"
+    ],
+    "reuse_terms_url": null
+  },
+  {
+    "id": "eu-gdpr",
+    "title": "Regulation (EU) 2016/679 (GDPR)",
+    "jurisdiction": "EU",
+    "url": "https://publications.europa.eu/resource/celex/02016R0679-20160504",
+    "alt_urls": [
+      "https://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0006.03/DOC_1",
+      "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679",
+      "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+    ],
+    "version_in_force": "2016-05-04",
+    "provisions": [
+      "art 6(1)(a),(b),(f)",
+      "art 7(3),(4)",
+      "art 13",
+      "art 14",
+      "art 21",
+      "art 28(3)",
+      "art 30",
+      "recital 47 (original OJ text only)"
+    ],
+    "reuse_terms_url": "https://eur-lex.europa.eu/eli/dec/2011/833/oj"
+  },
+  {
+    "id": "eu-eprivacy-directive",
+    "title": "Directive 2002/58/EC (ePrivacy)",
+    "jurisdiction": "EU",
+    "url": "https://publications.europa.eu/resource/celex/02002L0058-20091219",
+    "alt_urls": [
+      "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32002L0058",
+      "https://eur-lex.europa.eu/eli/dir/2002/58/oj/eng"
+    ],
+    "version_in_force": "2009-12-19",
+    "provisions": [
+      "art 5(3)",
+      "art 13"
+    ],
+    "reuse_terms_url": "https://eur-lex.europa.eu/eli/dec/2011/833/oj"
+  },
+  {
+    "id": "eu-vat-directive",
+    "title": "Council Directive 2006/112/EC (VAT Directive)",
+    "jurisdiction": "EU",
+    "url": "https://publications.europa.eu/resource/celex/02006L0112-20250101",
+    "alt_urls": [
+      "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32006L0112",
+      "https://eur-lex.europa.eu/eli/dir/2006/112/oj/eng"
+    ],
+    "version_in_force": "2025-01-01",
+    "provisions": [
+      "art 226",
+      "art 226b",
+      "art 232"
+    ],
+    "reuse_terms_url": "https://eur-lex.europa.eu/eli/dec/2011/833/oj"
+  },
+  {
+    "id": "eu-commission-decision-2011-833",
+    "title": "Commission Decision 2011/833/EU on the reuse of Commission documents",
+    "jurisdiction": "EU",
+    "url": "https://publications.europa.eu/resource/cellar/cb76d4a0-c886-40bd-99d7-8db018a723d0.0010.03/DOC_1",
+    "alt_urls": [
+      "https://eur-lex.europa.eu/eli/dec/2011/833/oj",
+      "https://publications.europa.eu/resource/celex/32011D0833"
+    ],
+    "version_in_force": "2011-12-14",
+    "provisions": [
+      "art 2(2)(a)",
+      "art 4",
+      "art 6(2)",
+      "art 9"
+    ],
+    "reuse_terms_url": "https://eur-lex.europa.eu/eli/dec/2011/833/oj"
+  }
+]
