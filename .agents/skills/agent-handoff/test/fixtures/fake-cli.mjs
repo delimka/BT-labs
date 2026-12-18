@@ -1,5 +1,6 @@
 // A fake Claude or Codex CLI for runner tests; copied into the workspace as claude.mjs and codex.mjs.
 // The file name picks the provider; scenario.json in the working directory picks the behavior.
+import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,7 +49,21 @@ if (provider === 'codex' && args.includes('--approve-for-me') && args.includes('
   process.exit(2);
 }
 
+if (provider === 'codex' && args.includes('--trust')) {
+  writeSync(2, 'fake codex: --trust writes persistent user state and must never be passed\n');
+  process.exit(2);
+}
+
+// codex exec reads the prompt from stdin when no prompt argument is given. A bare '-' is refused here because
+// Windows PowerShell -File rejects it when Codex is installed as an npm .ps1 shim.
+if (provider === 'codex' && args[0] === 'exec' && args.includes('-')) {
+  writeSync(2, "fake codex: no '-' prompt argument; the prompt comes from stdin\n");
+  process.exit(2);
+}
+
 const prompt = readFileSync(0, 'utf8');
+writeFileSync(provider + '.env.json', JSON.stringify({ TEMP: process.env.TEMP ?? null, TMP: process.env.TMP ?? null,
+  TMPDIR: process.env.TMPDIR ?? null }));
 appendFileSync('calls.txt', provider + '\n');
 writeFileSync(provider + '.received.txt', prompt);
 writeFileSync(provider + '.argv.json', JSON.stringify(args));
@@ -76,6 +91,14 @@ if (testCase.await_stop) {
   }
 }
 for (const [name, text] of Object.entries(testCase.write_files ?? {})) writeFileSync(name, text); // Edits it should not make.
+for (const command of testCase.git ?? []) { // Git commands run in the workspace during the session.
+  const result = spawnSync('git', ['-c', 'user.name=Fake', '-c', 'user.email=fake@example.invalid', ...command],
+    { encoding: 'utf8', windowsHide: true });
+  if (result.status !== 0) {
+    writeSync(2, 'fake ' + provider + ': git ' + command.join(' ') + ' failed: ' + result.stderr);
+    process.exit(3);
+  }
+}
 if ('set_status' in testCase) setStatus(testCase.set_status);
 if (testCase.remove_lock) unlinkSync('docs/.agent-runs/runner.lock');
 if (mode === 'custom') {

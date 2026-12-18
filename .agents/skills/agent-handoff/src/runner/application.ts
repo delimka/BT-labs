@@ -11,11 +11,14 @@ import * as gate from '../verification/gate.ts';
 import { loadTrusted, type Manifest } from '../verification/manifest.ts';
 import * as report from '../verification/report.ts';
 import { InterruptedError, execute } from './processes.ts';
+import { type Order, loadAgentConfig, permissionsFor } from './profile.ts';
+import { FINAL_MESSAGE_LIMIT, JsonlTail, PROGRESS_TEXT_LIMIT, progressFromEvent } from './progress.ts';
 import {
-  DEFAULT_CLAUDE_MODE, DEFAULT_CODEX_MODE, type CodexMode, type Provider, SAFE_CLAUDE_MODES, SAFE_CODEX_MODES,
-  checkClaudeMode, checkCodexMode, checkSubscription, commandFor, invocation,
+  DEFAULT_CLAUDE_MODE, DEFAULT_CODEX_MODE, type CodexMode, type Network, type Permissions, type Provider,
+  SAFE_CLAUDE_MODES, SAFE_CODEX_MODES, checkClaudeMode, checkCodexMode, checkSubscription, commandFor, invocation,
 } from './providers.ts';
 import { STOP_FILE, observedUsage, orderProviders, overThreshold, saveUsage, type Windows } from './quota.ts';
+import { type Commit, RUN_EVENTS_FILE, RunEvents, type SwitchReason, oneLine } from './run-events.ts';
 import {
   REVIEW, RUNNABLE, RunnerError, checkpoint, claimsCompletion, frontmatter, git, initialize, taskState, within,
   withRunnerLock,
@@ -38,6 +41,12 @@ export interface RunArgs {
   usagePoll: number;
   verifyManifest: string | null;
   verifyRoot: string | null;
+  network: Network;
+  profile: string | null;
+  order: Order;
+  runId: string | null;
+  /** Flags given on the command line, so a profile can refuse the ones it decides. */
+  given: string[];
   init: boolean;
   doctor: boolean;
   dryRun: boolean;
@@ -140,6 +149,74 @@ function checkEvidence(workspace: string, task: string, directory: string, verif
   return 0;
 }
 
+export const AGENT_TEMP_DIRECTORY = 'tmp';
+const TEMP_VARIABLES = ['TEMP', 'TMP', 'TMPDIR'];
+
+/**
+ * The provider's environment. A network-closed Codex sandbox cannot write the system temp directories, so
+ * temp files go to a Git-ignored folder in the run directory instead.
+ */
+function providerEnvironment(provider: Provider, network: Network, runDir: string): NodeJS.ProcessEnv {
+  if (provider !== 'codex' || network !== 'closed') return process.env;
+  const temp = join(runDir, AGENT_TEMP_DIRECTORY);
+  mkdirSync(temp, { recursive: true });
+  const env = { ...process.env };
+  for (const name of Object.keys(env)) if (TEMP_VARIABLES.includes(name.toUpperCase())) delete env[name];
+  for (const name of TEMP_VARIABLES) env[name] = temp;
+  return env;
+}
+
+/** The `-c` values passed to Codex, for the run record. */
+function configOverrides(argv: string[]): string[] {
+  return argv.flatMap((arg, index) => (argv[index - 1] === '-c' ? [arg] : []));
+}
+
+/** Flags an agent config decides. With --profile they are refused rather than mixed with it. */
+const PROFILE_FLAGS = ['--order', '--claude-mode', '--codex-mode', '--network', '--codex-network', '--write-dir'];
+const MAX_COMMITS = 100;
+
+interface Start {
+  repository: string;
+  head: string | null;
+  /** Unix seconds when the run started; older commits that reach HEAD were not made by the run. */
+  since: number;
+}
+
+/** The repositories the run may change (workspace and write directories), each once, with their HEAD. */
+function startingHeads(directories: string[]): Start[] {
+  const since = Math.floor(Date.now() / 1000);
+  const seen = new Set<string>();
+  const starts: Start[] = [];
+  for (const directory of directories) {
+    const top = git(['rev-parse', '--show-toplevel'], directory);
+    if (top.status !== 0) continue;
+    const repository = top.stdout.trim();
+    if (seen.has(repository)) continue;
+    seen.add(repository);
+    const head = git(['rev-parse', '--verify', '--quiet', 'HEAD'], repository);
+    starts.push({ repository, head: head.status === 0 ? head.stdout.trim() : null, since });
+  }
+  return starts;
+}
+
+/**
+ * Commits made since the run started, newest first, at most MAX_COMMITS per repository. Commits that reached
+ * HEAD during the run but were committed before it started (a pull, a merge, a checkout of another branch in a
+ * shared checkout) are left out.
+ */
+function commitsSince(starts: Start[]): Commit[] {
+  return starts.flatMap(({ repository, head, since }) => {
+    const range = head === null ? 'HEAD' : head + '..HEAD';
+    const after = '--since=' + new Date(since * 1000).toISOString();
+    const log = git(['log', '--max-count=' + MAX_COMMITS, after, '--format=%H%x09%s', range, '--'], repository);
+    if (log.status !== 0) return [];
+    return log.stdout.split('\n').filter(Boolean).map((line) => {
+      const tab = line.indexOf('\t');
+      return { repository, sha: line.slice(0, tab), subject: line.slice(tab + 1) };
+    });
+  });
+}
+
 function prompt(task: string, handoff: string, runDir: string): string {
   return 'Continue only the approved task at ' + JSON.stringify(task) + '.\n' +
     'Read AGENTS.md, ' + JSON.stringify(handoff) + ', and the full task handoff first. ' +
@@ -161,16 +238,27 @@ export async function run(args: RunArgs, signal: AbortSignal): Promise<number> {
   const workspace = resolvePath(args.workspace);
   const settingsPath = within(workspace, args.settings);
   loadSettings(args, settingsPath);
+  const config = args.profile === null ? null : loadAgentConfig(args.profile);
+  if (config !== null) {
+    const clashing = args.given.filter((flag) => PROFILE_FLAGS.includes(flag) ||
+      (flag === '--quota-threshold' && config.quotaThreshold !== null));
+    if (clashing.length > 0) {
+      throw new RunnerError('The agent config sets this; remove ' + clashing.join(', ') + ' or --profile.');
+    }
+  }
   args.claudeMode ??= DEFAULT_CLAUDE_MODE;
   if (!SAFE_CLAUDE_MODES.includes(args.claudeMode)) {
     throw new RunnerError('Unsupported Claude permission mode; bypass modes are refused.');
   }
-  const claudeMode = args.claudeMode;
+  let claudeMode = args.claudeMode;
   args.codexMode ??= DEFAULT_CODEX_MODE;
   if (!SAFE_CODEX_MODES.includes(args.codexMode as CodexMode)) {
     throw new RunnerError('Unsupported Codex mode; bypass modes are refused.');
   }
-  const codexMode = args.codexMode as CodexMode;
+  let codexMode = args.codexMode as CodexMode;
+  // A profile's approval setting gives both modes; local settings then only choose the CLIs.
+  if (config !== null) ({ claudeMode, codexMode } = permissionsFor(config));
+  const threshold = config?.quotaThreshold ?? args.quotaThreshold;
   const handoff = within(workspace, args.handoff);
   if (args.init) {
     initialize(workspace, handoff, settingsPath);
@@ -178,7 +266,7 @@ export async function run(args: RunArgs, signal: AbortSignal): Promise<number> {
     return 0;
   }
   if (args.doctor) {
-    for (const provider of ['claude', 'codex'] as const) {
+    for (const provider of config?.providers ?? ['claude', 'codex'] as const) {
       const command = commandFor(provider, cli(args, provider));
       checkSubscription(provider, command, workspace);
       if (provider === 'claude') checkClaudeMode(claudeMode, command, workspace);
@@ -191,8 +279,10 @@ export async function run(args: RunArgs, signal: AbortSignal): Promise<number> {
   const task = within(workspace, args.task);
   if (samePath(task, handoff)) throw new RunnerError('Task and shared handoff must be separate files.');
   const fields = frontmatter(task);
-  const writeDirs = args.writeDir.map((path) => realpathSync.native(resolve(path)));
+  const writeDirs = config?.writeDirs ?? args.writeDir.map((path) => realpathSync.native(resolve(path)));
   if (writeDirs.some((path) => !statSync(path).isDirectory())) throw new RunnerError('--write-dir must name a directory.');
+  const permissions: Permissions = { writeDirs, network: config?.network ?? args.network, claudeMode, codexMode };
+  const order: Order = config?.order ?? args.order;
   const directory = within(workspace, join(dirname(handoff), '.agent-runs'));
   // Loaded before any model starts: an untrusted or malformed manifest stops the run here.
   let verification: Verification | null = null;
@@ -218,15 +308,22 @@ export async function run(args: RunArgs, signal: AbortSignal): Promise<number> {
   }
   if (!RUNNABLE.has(fields.status)) throw new RunnerError('Task is at a stopping gate: ' + fields.status);
   if (!isFile(handoff)) throw new RunnerError('Shared handoff is missing; run --init first.');
+  // With a profile, --start only moves one of its providers to the front.
+  if (config !== null && args.given.includes('--start') && !config.providers.includes(args.start)) {
+    throw new RunnerError('--start names a provider the agent config does not list.');
+  }
+  const candidates: Provider[] = config === null ? [args.start, other(args.start)]
+    : args.given.includes('--start') ? [args.start, ...config.providers.filter((item) => item !== args.start)]
+      : config.providers;
   const usage: Record<string, Windows> = {};
-  for (const provider of [args.start, other(args.start)]) usage[provider] = observedUsage(provider, directory);
-  const providers = orderProviders(args.start, usage, args.quotaThreshold) as Provider[];
+  for (const provider of candidates) usage[provider] = observedUsage(provider, directory);
+  const providers = orderProviders(candidates, usage, threshold, { byHeadroom: order === 'headroom' }) as Provider[];
   if (args.dryRun) {
     for (const provider of providers) {
       const command = commandFor(provider, cli(args, provider));
       if (provider === 'claude') checkClaudeMode(claudeMode, command, workspace);
       else checkCodexMode(codexMode, command, workspace);
-      console.log(jsonList(invocation(provider, command, writeDirs, claudeMode, codexMode)));
+      console.log(jsonList(invocation(provider, command, permissions)));
     }
     return 0;
   }
@@ -237,20 +334,66 @@ export async function run(args: RunArgs, signal: AbortSignal): Promise<number> {
     throw new RunnerError('Shared handoff and logs must be Git-ignored; run --init first.');
   }
   return withRunnerLock(directory, async () => {
-    const runDir = join(directory, randomUUID().replaceAll('-', ''));
-    mkdirSync(runDir, { mode: 0o700 });
+    const runDir = join(directory, args.runId ?? randomUUID().replaceAll('-', ''));
+    try {
+      mkdirSync(runDir, { mode: 0o700 });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new RunnerError('Run folder already exists: ' + runDir);
+      throw error;
+    }
+    const events = new RunEvents(join(runDir, RUN_EVENTS_FILE));
+    const starts = startingHeads([workspace, ...writeDirs]);
+    events.emit({ type: 'run.started', task: posixRelative(workspace, task), workspace, run_directory: runDir,
+      profile: config === null ? null : { name: config.name, path: config.path, digest: config.digest }, providers,
+      order, permissions: { approval: config?.approval ?? null, claude_mode: claudeMode, codex_mode: codexMode,
+        network: permissions.network, write_dirs: writeDirs } });
+    let lastMessage: string | null = null;
+    let outputFile: string | null = null;
+    const reported = new Map<string, number>();
+    const reportUsage = (provider: Provider, windows: Windows) => {
+      for (const [window, value] of Object.entries(windows)) {
+        const key = provider + '/' + window;
+        const previous = reported.get(key);
+        if (previous !== undefined && Math.abs(previous - value.used) < 0.01) continue;
+        reported.set(key, value.used);
+        events.emit({ type: 'quota', provider, window, used: value.used, resets_at: value.resets_at });
+      }
+    };
+    try {
+      const code = await attemptProviders();
+      let final = { status: 'unknown', provider: '' };
+      try {
+        final = { ...frontmatter(task) };
+      } catch {
+        // The exit code stands; the reader sees the status as unknown.
+      }
+      events.emit({ type: 'run.finished', exit_code: code, status: final.status, provider: final.provider,
+        final_message: lastMessage, output_file: outputFile, commits: commitsSince(starts) });
+      return code;
+    } catch (error) {
+      events.emit({ type: 'run.failed', exit_code: error instanceof InterruptedError ? 130 : 1,
+        error: oneLine(error instanceof Error ? error.message : String(error), 500) });
+      throw error;
+    }
+
+  // The provider attempts, declared after the event wrapper above so it reads first; body indented as before.
+  async function attemptProviders(): Promise<number> {
     const attempts: Attempt[] = [];
+    let attemptNumber = 0;
+    let stopped: { provider: Provider; reason: SwitchReason; detail: string } | null = null;
     for (const provider of providers) {
       const before = frontmatter(task);
       if (!RUNNABLE.has(before.status)) {
         checkpoint(handoff, runDir, task, provider, before.status, attempts);
         throw new RunnerError('Task is at a stopping gate: ' + before.status);
       }
-      const spent = overThreshold(observedUsage(provider, directory), args.quotaThreshold);
+      const spent = overThreshold(observedUsage(provider, directory), threshold);
       if (spent) {
         attempts.push({ provider, status: 'skipped_quota_threshold', reason: spent, checked_utc: now() });
         checkpoint(handoff, runDir, task, provider, 'skipped_quota_threshold', attempts);
+        events.emit({ type: 'attempt.skipped', provider, reason: spent });
         console.log(provider + ': skipped, ' + spent + '.');
+        stopped ??= { provider, reason: 'quota_threshold', detail: spent };
         continue;
       }
       let command: string[];
@@ -264,8 +407,19 @@ export async function run(args: RunArgs, signal: AbortSignal): Promise<number> {
         throw error;
       }
       if (signal.aborted) throw new InterruptedError('Interrupted before ' + provider + ' started.');
+      attemptNumber += 1;
+      const attempt = attemptNumber;
+      if (stopped !== null) {
+        events.emit({ type: 'provider.switched', from: stopped.provider, to: provider, reason: stopped.reason,
+          detail: stopped.detail });
+        console.log('switch: ' + stopped.provider + ' stopped (' + stopped.detail + '); ' + provider + ' continues.');
+        stopped = null;
+      }
+      events.emit({ type: 'attempt.started', provider, attempt });
       taskState(task, 'in_progress', provider);
-      attempts.push({ provider, status: 'started', started_utc: now() });
+      attempts.push({ provider, status: 'started', started_utc: now(),
+        ...(provider === 'codex' ? { codex_network: permissions.network,
+          codex_config_overrides: configOverrides(invocation(provider, command, permissions)) } : {}) });
       checkpoint(handoff, runDir, task, provider, 'started', attempts);
       console.log(provider + ': started; logs: ' + runDir);
       const text = prompt(task, handoff, runDir);
@@ -275,26 +429,40 @@ export async function run(args: RunArgs, signal: AbortSignal): Promise<number> {
       const watch = () => {
         const windows = observedUsage(provider, directory, stdout, since);
         saveUsage(directory, provider, windows);
-        return overThreshold(windows, args.quotaThreshold);
+        reportUsage(provider, windows);
+        return overThreshold(windows, threshold);
+      };
+      const tail = new JsonlTail(stdout);
+      outputFile = stdout;
+      const progress = () => {
+        for (const event of tail.read()) {
+          for (const item of progressFromEvent(event)) {
+            if (item.kind === 'message') lastMessage = item.text.slice(0, FINAL_MESSAGE_LIMIT);
+            events.emit({ type: 'progress', provider, attempt, kind: item.kind, text: oneLine(item.text, PROGRESS_TEXT_LIMIT) });
+          }
+        }
       };
       let outcome: string;
       let reason: string | null;
       try {
-        [outcome, reason] = await execute(invocation(provider, command, writeDirs, claudeMode, codexMode), text, workspace, runDir,
-          provider, args.timeout, { watch, grace: args.quotaGrace, poll: args.usagePoll, signal });
+        [outcome, reason] = await execute(invocation(provider, command, permissions),
+          text, workspace, runDir, provider, args.timeout,
+          { watch, progress, grace: args.quotaGrace, poll: args.usagePoll, signal,
+            env: providerEnvironment(provider, permissions.network, runDir) });
       } catch (error) {
         const interrupted = error instanceof InterruptedError;
         outcome = interrupted ? 'interrupted' : 'process_failed_or_timed_out';
         console.error(provider + ': ' + outcome + ': ' + (error as Error).message);
-        const stopped = frontmatter(task);
-        const resumable = RUNNABLE.has(stopped.status);
+        const halted = frontmatter(task);
+        const resumable = RUNNABLE.has(halted.status);
         attempts.at(-1)!['status'] = outcome;
-        if (verification !== null && claimsCompletion(stopped.status)) {
+        events.emit({ type: 'attempt.finished', provider, attempt, outcome });
+        if (verification !== null && claimsCompletion(halted.status)) {
           reviewUnverified(task, handoff, runDir, provider, attempts, 'provider ' + outcome);
           return interrupted ? 130 : 1;
         }
         if (resumable) taskState(task, 'blocked', provider);
-        checkpoint(handoff, runDir, task, provider, resumable ? outcome : stopped.status, attempts);
+        checkpoint(handoff, runDir, task, provider, resumable ? outcome : halted.status, attempts);
         return interrupted ? 130 : 1;
       }
       const finished = outcome === 'success';
@@ -308,6 +476,7 @@ export async function run(args: RunArgs, signal: AbortSignal): Promise<number> {
         if (outcome !== 'quota') outcome = 'quota_threshold';
       }
       attempts.at(-1)!['status'] = outcome;
+      events.emit({ type: 'attempt.finished', provider, attempt, outcome });
       if (verification !== null && claimsCompletion(current.status)) {
         // A review request is not a gate until trusted checks pass; nothing else runs checks.
         if (!finished) {
@@ -325,6 +494,7 @@ export async function run(args: RunArgs, signal: AbortSignal): Promise<number> {
         taskState(task, 'waiting_for_quota', provider);
         checkpoint(handoff, runDir, task, provider, 'waiting_for_quota', attempts);
         console.log(provider + ': ' + (reason || 'quota reached') + '; checking alternate provider.');
+        stopped = { provider, reason: outcome as SwitchReason, detail: reason || 'usage limit reached' };
         continue;
       }
       if (!finished) taskState(task, 'blocked', provider);
@@ -335,5 +505,6 @@ export async function run(args: RunArgs, signal: AbortSignal): Promise<number> {
     if (final.status !== 'waiting_for_quota') taskState(task, 'waiting_for_quota', final.provider);
     checkpoint(handoff, runDir, task, final.provider, 'waiting_for_quota', attempts);
     return 75;
+  }
   });
 }
