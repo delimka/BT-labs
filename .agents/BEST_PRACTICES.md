@@ -101,6 +101,27 @@ only when the code it describes no longer exists.
 - Set environment variables in pnpm scripts as `NAME=value cmd` only with `shellEmulator: true` in
   `pnpm-workspace.yaml`; Windows cmd otherwise fails the script. Tools that read an opt-out once at start-up
   (Next.js telemetry) must get it from the script, not from their config file. Applies to every web product.
+- Edit a Markdown section by its heading at the start of a line (`^## Handoff$`), never by the first substring
+  match: a criterion that quotes `## Handoff` made a script cut six acceptance criteria from a task file.
+  After a scripted edit, check that the other sections are intact.
+- No hard-coded values (owner rule): thresholds, limits, timeouts, intervals, sizes, ports, URLs, paths and
+  provider names come from one documented configuration (settings file or environment with defaults in one
+  module); apps with a UI show and change them in a settings page. Move a literal into it when you touch it.
+- A feature that reads files another tool writes is done only after one check on the real layout, not only on
+  fixtures: backlog 011 passed tests and QA but found no runs, because imported projects pointed at the product
+  folder while the runtime writes runs in the studio root.
+- Tests that start the app take only the database variables from the developer's `.env`; every other setting
+  comes from its default or the test. Otherwise a value in `.env` (an agent profile) changes what the tests run.
+- A Next.js server component must not call functions exported from a `'use client'` module: they become client
+  references and the page fails at render. Keep shared formatting helpers in a plain module (backlog 012).
+- Run a manual check of an unmerged migration on a restored scratch copy of the owner database (backup,
+  restore under another name, migrate), never on the owner database itself; remove the copy afterwards
+  (backlog 013).
+- In a component test, wait until a button is enabled before clicking it: a click during a pending transition
+  does nothing and the test fails only sometimes (backlog 013, 2 of 7 runs). Run a new UI test file ten times.
+- A client that may call only loopback addresses must not follow redirects: check a 3xx answer explicitly
+  (`redirect: 'manual'`) and refuse it with its own message, so a local server cannot forward the call to
+  another host (backlog 013).
 
 ## UI
 
