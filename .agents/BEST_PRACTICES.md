@@ -125,6 +125,15 @@ only when the code it describes no longer exists.
 - Never name a form control after a form property or method (`reset`, `submit`, `action`, `method`): the
   control shadows it, so React's form reset broke and the settings page stopped updating after a second save
   (backlog 012, found in 015).
+- A database container that `docker compose up --wait` reports healthy can still time out connections when every
+  test file creates its database at once. Test helpers wait until `SELECT 1` answers (retrying refused and timed-out
+  connections up to a set total, failing at once on a wrong password) and take test timeouts from one test settings
+  module, not from the app's own timeout. When a plain cold start does not reproduce such a failure, slow the
+  database down (`docker update --cpus 0.3` on a separate compose project) instead of declaring it fixed (backlog 016).
+- To ask before browser Back drops unsaved text, cancel the Navigation API's `navigate` event (`traverse`,
+  `cancelable`), not `popstate`: `popstate` arrives after the history moved and the router has rendered, and undoing
+  it changes the history. Keep `beforeunload` for close, reload and Back to another document, which cannot be
+  cancelled (backlog 016).
 
 ## UI
 
