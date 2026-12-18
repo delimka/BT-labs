@@ -22,9 +22,10 @@ python <path-to-BT-labs>/scripts/install_studio.py .
 ```
 
 This copies skills (`.agents/skills/` for Codex, `.claude/skills/` for Claude Code), roles (`.claude/agents/`),
-`.agents/BEST_PRACTICES.md`, vendored skills and the runtime (`.agents/skills/agent-handoff/`), creates
-`AGENTS.md` and `CLAUDE.md` if missing, writes `studio.lock.json`, and runs the runtime's `--init`, which creates
-`docs/HANDOFF.md` and Git-ignores it together with `docs/.agent-runs/`. Commit the installed files.
+`.agents/BEST_PRACTICES.md`, vendored skills, the law cache tool the legal, finance and sales skills use
+(`scripts/law_cache.py`; its cache folder `knowledge/` is Git-ignored) and the runtime (`.agents/skills/agent-handoff/`).
+It creates `AGENTS.md` and `CLAUDE.md` if missing, writes `studio.lock.json`, and runs the runtime's `--init`, which
+creates `docs/HANDOFF.md` and Git-ignores it together with `docs/.agent-runs/`. Commit the installed files.
 
 Later, after the studio changes: `python <path-to-BT-labs>/scripts/install_studio.py . --update`.
 
@@ -91,7 +92,7 @@ provider: none
 - **How to verify:**
 ```
 
-Use the studio template `docs/templates/task.md`. Name the branch to work on and the checks to run in the task.
+Name the branch to work on and the checks to run in the task, so the agent and the reviewer use the same ones.
 
 ## 5. Run
 
@@ -127,13 +128,12 @@ What happens:
 
 ## 7. Runs from the backlog app
 
-The backlog app (BT-backlog) starts the same runtime for a task and shows its events. In its `.env`:
+The backlog app (BT-backlog) starts the same runtime for a task and shows its events, including runs started
+from the command line. In its `backlog.config.json` (or on its Settings page):
 
-```sh
-BT_RUNTIME_ENTRY=C:/path/to/BT-agent-runtime/src/run-task.ts
-BT_AGENT_PROFILE=C:/path/to/agent-config/developer.json   # optional
-BT_RUN_TIMEOUT_SECONDS=3600                               # optional, per provider attempt
-```
+- `api.runtimeEntry`: the runtime's `src/run-task.ts`, absolute path.
+- `api.agentProfile`: the agent config from step 3, absolute path (optional).
+- `api.runTimeoutSeconds`: time limit per provider attempt (optional).
 
-The project's repository must have had the runtime's `--init` (step 2 does it). Start a run with
-`POST /tasks/:id/runs {"provider": "codex"}`; see the app's README.
+The project's repository must have had the runtime's `--init` (step 2 does it). Start a run from the task page or
+with `POST /tasks/:id/runs {"provider": "codex"}`; the app's README and `docs/settings.md` list every setting.

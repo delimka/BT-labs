@@ -111,7 +111,9 @@ python <path-to-BT-labs>/scripts/install_studio.py <project-folder> --update
 ```
 
 Files come from a committed studio revision (`--commit`, default `HEAD`). Skills go to `.agents/skills/` (Codex)
-and `.claude/skills/` (Claude Code), roles to `.claude/agents/`. A starter `AGENTS.md` and `CLAUDE.md` are created
+and `.claude/skills/` (Claude Code), roles to `.claude/agents/`. The legal, finance and sales skills read laws
+through `scripts/law_cache.py` and `scripts/legal-sources.json`, so both are installed too, and the first install
+adds the cache folder `/knowledge/` to the project's `.gitignore`. A starter `AGENTS.md` and `CLAUDE.md` are created
 only when missing and then belong to the project. `studio.lock.json` records the commit and each file's digest:
 `--update` replaces unchanged files, removes dropped ones and stops on files changed in the project (`--force`
 replaces them). In a Git repository with Node.js it runs the runtime's `--init` (`--no-init` skips it).

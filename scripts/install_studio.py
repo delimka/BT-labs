@@ -44,10 +44,15 @@ INIT_TIMEOUT_SECONDS = env_seconds("BT_INSTALL_INIT_TIMEOUT", 60)
 LOCK_NAME = "studio.lock.json"
 SCHEMA_VERSION = 1
 
-# What a project receives, by source path. Everything else (products/, docs/, ideas/, approvals/, scripts/, the
-# studio's own AGENTS.md) stays in the studio.
+# What a project receives, by source path. Everything else (products/, docs/, ideas/, approvals/, the other
+# scripts, the studio's own AGENTS.md) stays in the studio. The legal, finance and sales skills run
+# scripts/law_cache.py with its source list, so both are installed with them.
 INCLUDED_PREFIXES = (".agents/skills/", ".agents/vendor/", ".claude/agents/")
-INCLUDED_FILES = (".agents/BEST_PRACTICES.md", ".agents/THIRD_PARTY_NOTICES.md")
+INCLUDED_FILES = (".agents/BEST_PRACTICES.md", ".agents/THIRD_PARTY_NOTICES.md", "scripts/law_cache.py",
+                  "scripts/legal-sources.json")
+LAW_CACHE = "scripts/law_cache.py"
+# law_cache.py stores fetched legal texts under <project>/knowledge/ (its DEFAULT_CACHE); never commit them.
+LAW_CACHE_IGNORE = "/knowledge/"
 # Never installed, even if committed under an included folder.
 PRIVATE_PARTS = {"products", "docs", "ideas", "approvals", ".agent-runs"}
 SKILLS = ".agents/skills/"
@@ -198,8 +203,10 @@ def read_lock(target):
 
 def current_digest(target, name):
     path = target.joinpath(*PurePosixPath(name).parts)
-    if not path.is_file():
+    if not os.path.lexists(path):
         return None
+    if path.is_symlink() or not path.is_file():
+        raise InstallError("not a regular file, move it out of the way first: " + name)
     return digest(path.read_bytes())
 
 
@@ -228,8 +235,12 @@ def write_file(target, name, data):
     path = target.joinpath(*PurePosixPath(name).parts)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".installing")
-    temporary.write_bytes(data)
-    os.replace(temporary, path)
+    try:
+        temporary.write_bytes(data)
+        os.replace(temporary, path)
+    finally:
+        if os.path.lexists(temporary):
+            temporary.unlink()
 
 
 def remove_file(target, name):
@@ -239,6 +250,21 @@ def remove_file(target, name):
     while parent != target and parent.is_dir() and not any(parent.iterdir()):
         parent.rmdir()
         parent = parent.parent
+
+
+def ignore_law_cache(target, out):
+    """Adds the law cache folder to the project's .gitignore unless a line already names it."""
+    path = target / ".gitignore"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    names = {line.strip() for line in text.splitlines()}
+    if names & {LAW_CACHE_IGNORE, LAW_CACHE_IGNORE.lstrip("/"), LAW_CACHE_IGNORE.rstrip("/"),
+                LAW_CACHE_IGNORE.strip("/")}:
+        return
+    if text and not text.endswith("\n"):
+        text += "\n"
+    text += "# Cached copies of official legal texts (" + LAW_CACHE + ")\n" + LAW_CACHE_IGNORE + "\n"
+    write_file(target, ".gitignore", text.encode("utf-8"))
+    out("Added " + LAW_CACHE_IGNORE + " to .gitignore (law cache).")
 
 
 def init_runtime(target, out):
@@ -273,6 +299,7 @@ def install(target, source=ROOT, commit="HEAD", update=False, force=False, init=
     if update and not lock:
         raise InstallError("nothing to update: " + LOCK_NAME + " is missing; install first")
     resolved, files = read_source(source, commit)
+    installed_before = lock["files"] if lock else {}
     writes, removals, conflicts = plan(target, files, lock)
     if conflicts and not force:
         raise InstallError("these files were changed in the project or are in the way; review them, then rerun "
@@ -295,6 +322,9 @@ def install(target, source=ROOT, commit="HEAD", update=False, force=False, init=
         + " removed, " + str(len(files) - len(writes)) + " unchanged.")
     if created:
         out("Created " + " and ".join(created) + "; they belong to the project and are never updated.")
+    # Only when the law cache first arrives, so a project that later drops the ignore line keeps its choice.
+    if LAW_CACHE in files and LAW_CACHE not in installed_before:
+        ignore_law_cache(target, out)
     if init and RUNTIME_ENTRY in files:
         init_runtime(target, out)
     return writes, removals
@@ -313,6 +343,11 @@ def main(argv=None):
         install(args.target, Path(args.source), args.commit, args.update, args.force, args.init)
     except InstallError as exc:
         print("install_studio: " + str(exc), file=sys.stderr)
+        return 1
+    except OSError as exc:
+        # Files written before the error match the studio commit, so a rerun after fixing the cause skips them.
+        print("install_studio: file system error; " + LOCK_NAME + " was not changed: " + str(exc),
+              file=sys.stderr)
         return 1
     return 0
 

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import install_studio as studio  # noqa: E402
@@ -34,6 +35,9 @@ class InstallStudioTest(unittest.TestCase):
             ".agents/BEST_PRACTICES.md": "lessons\r\n",
             ".claude/agents/developer.md": "role",
             "AGENTS.md": "STUDIO-OWN-AGENTS-FILE",
+            "scripts/law_cache.py": "print('law cache')\n",
+            "scripts/legal-sources.json": "{}\n",
+            "scripts/sync_agent_runtime.py": "STUDIO-ONLY-SCRIPT",
             "products/app/prd.md": "private plan",
             "docs/HANDOFF.md": "private handoff",
         })
@@ -118,6 +122,85 @@ class InstallStudioTest(unittest.TestCase):
         with self.assertRaisesRegex(studio.InstallError, "unknown format"):
             self.install(update=True)
         self.assertEqual(self.read("src/app.ts"), "code")
+
+    def test_the_law_cache_tool_is_installed_and_its_cache_ignored_once(self):
+        (self.target / ".gitignore").write_text("node_modules/", encoding="utf-8")
+        self.install()
+        self.assertEqual(self.read("scripts/law_cache.py"), "print('law cache')\n")
+        self.assertEqual(self.read("scripts/legal-sources.json"), "{}\n")
+        self.assertFalse((self.target / "scripts/sync_agent_runtime.py").exists())
+        self.assertEqual(self.read(".gitignore").splitlines()[0], "node_modules/")
+        self.assertIn("/knowledge/", self.read(".gitignore").splitlines())
+        # A project that removes the line keeps its choice on --update.
+        (self.target / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
+        self.commit({".agents/skills/testing/SKILL.md": "---\ndescription: v2\n---\n"})
+        self.install(update=True)
+        self.assertEqual(self.read(".gitignore"), "node_modules/\n")
+
+    def test_an_existing_ignore_line_is_not_repeated(self):
+        (self.target / ".gitignore").write_text("knowledge/\n", encoding="utf-8")
+        self.install()
+        self.assertEqual(self.read(".gitignore"), "knowledge/\n")
+
+    def test_a_symlink_in_the_studio_tree_is_refused(self):
+        blob = subprocess.run(["git", "-C", str(self.source), "hash-object", "-w", "--stdin"], input=b"../../secret",
+                              capture_output=True, check=True, timeout=30).stdout.decode().strip()
+        git(self.source, "update-index", "--add", "--cacheinfo", "120000," + blob + ",.agents/skills/testing/link.md")
+        git(self.source, "commit", "-q", "-m", "symlink")
+        with self.assertRaisesRegex(studio.InstallError, "unsupported entry.*link.md"):
+            self.install()
+        self.assertFalse((self.target / ".agents").exists())
+
+    def test_a_lock_with_traversal_or_absolute_paths_is_refused(self):
+        self.install()
+        (self.target.parent / "outside.txt").write_text("keep", encoding="utf-8")
+        for bad in ("../outside.txt", ".agents/skills/../../outside.txt", "/etc/passwd", "C:/outside.txt",
+                    ".agents\\skills\\testing\\SKILL.md", ".agents/skills/design/products/leak.md"):
+            lock = json.loads(self.read("studio.lock.json"))
+            lock["files"][bad] = studio.digest(b"keep")
+            (self.target / "studio.lock.json").write_text(json.dumps(lock), encoding="utf-8")
+            with self.assertRaisesRegex(studio.InstallError, "unknown format", msg=bad):
+                self.install(update=True)
+            lock["files"].pop(bad)
+            (self.target / "studio.lock.json").write_text(json.dumps(lock), encoding="utf-8")
+        self.assertEqual((self.target.parent / "outside.txt").read_text(encoding="utf-8"), "keep")
+
+    def test_a_git_timeout_becomes_an_install_error(self):
+        def slow(*args, **kwargs):
+            raise subprocess.TimeoutExpired(args[0], kwargs.get("timeout"))
+        with mock.patch.object(studio.subprocess, "run", side_effect=slow) as run:
+            with self.assertRaisesRegex(studio.InstallError, "timed out"):
+                self.install()
+        self.assertEqual(run.call_args.kwargs["timeout"], studio.GIT_TIMEOUT_SECONDS)
+
+    def test_timeouts_must_be_positive(self):
+        with mock.patch.dict(studio.os.environ, {"BT_INSTALL_GIT_TIMEOUT": "0"}):
+            with self.assertRaises(SystemExit):
+                studio.env_seconds("BT_INSTALL_GIT_TIMEOUT", 60)
+        with mock.patch.dict(studio.os.environ, {"BT_INSTALL_GIT_TIMEOUT": "2.5"}):
+            self.assertEqual(studio.env_seconds("BT_INSTALL_GIT_TIMEOUT", 60), 2.5)
+
+    def test_a_folder_in_place_of_a_file_is_reported_before_anything_is_written(self):
+        (self.target / ".agents/skills/testing/SKILL.md").mkdir(parents=True)
+        with self.assertRaisesRegex(studio.InstallError, "not a regular file.*testing/SKILL.md"):
+            self.install()
+        self.assertFalse((self.target / "studio.lock.json").exists())
+        self.assertFalse((self.target / ".claude").exists())
+
+    def test_a_file_system_error_leaves_no_temporary_file_and_no_lock(self):
+        real_replace = studio.os.replace
+
+        def fail_on_skill(source, destination):
+            if str(destination).endswith("SKILL.md"):
+                raise PermissionError("denied")
+            return real_replace(source, destination)
+        with mock.patch.object(studio.os, "replace", side_effect=fail_on_skill):
+            code = studio.main([str(self.target), "--source", str(self.source), "--no-init"])
+        self.assertEqual(code, 1)
+        self.assertEqual(list(self.target.rglob("*.installing")), [])
+        self.assertFalse((self.target / "studio.lock.json").exists())
+        self.assertEqual(studio.main([str(self.target), "--source", str(self.source), "--no-init"]), 0)
+        self.assertTrue((self.target / "studio.lock.json").exists())
 
     def test_the_studio_itself_is_not_a_target(self):
         with self.assertRaisesRegex(studio.InstallError, "not into the studio"):
