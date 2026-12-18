@@ -122,6 +122,9 @@ only when the code it describes no longer exists.
 - A client that may call only loopback addresses must not follow redirects: check a 3xx answer explicitly
   (`redirect: 'manual'`) and refuse it with its own message, so a local server cannot forward the call to
   another host (backlog 013).
+- Never name a form control after a form property or method (`reset`, `submit`, `action`, `method`): the
+  control shadows it, so React's form reset broke and the settings page stopped updating after a second save
+  (backlog 012, found in 015).
 
 ## UI
 
