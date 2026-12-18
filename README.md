@@ -115,6 +115,8 @@ and `.claude/skills/` (Claude Code), roles to `.claude/agents/`. A starter `AGEN
 only when missing and then belong to the project. `studio.lock.json` records the commit and each file's digest:
 `--update` replaces unchanged files, removes dropped ones and stops on files changed in the project (`--force`
 replaces them). In a Git repository with Node.js it runs the runtime's `--init` (`--no-init` skips it).
+Settings (environment variables): `BT_INSTALL_GIT_TIMEOUT` (seconds per Git call, default 60) and
+`BT_INSTALL_INIT_TIMEOUT` (seconds for the runtime's `--init`, default 60).
 Tests: `python -m unittest scripts/tests/test_install_studio.py`.
 
 Configuring and running agents on a task after the install: [docs/playbooks/agent-runs.md](docs/playbooks/agent-runs.md).

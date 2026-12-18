@@ -20,6 +20,27 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def env_seconds(name, default):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        return default
+    try:
+        seconds = float(value)
+    except ValueError:
+        seconds = 0
+    if seconds <= 0:
+        raise SystemExit("install_studio: " + name + " must be a positive number of seconds")
+    return seconds
+
+
+# Settings: the defaults are listed in README.md ("Use the skills in a new project"); environment variables
+# override them.
+GIT_TIMEOUT_SECONDS = env_seconds("BT_INSTALL_GIT_TIMEOUT", 60)
+INIT_TIMEOUT_SECONDS = env_seconds("BT_INSTALL_INIT_TIMEOUT", 60)
+
+# Format contract with earlier installs; changing these breaks --update of existing projects.
 LOCK_NAME = "studio.lock.json"
 SCHEMA_VERSION = 1
 
@@ -85,8 +106,8 @@ class InstallError(Exception):
 def git(source, *args):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_OPTIONAL_LOCKS="0")
     try:
-        result = subprocess.run(["git", "-C", str(source), *args], capture_output=True, timeout=60,
-                                check=False, env=env)
+        result = subprocess.run(["git", "-C", str(source), *args], capture_output=True,
+                                timeout=GIT_TIMEOUT_SECONDS, check=False, env=env)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise InstallError("git could not complete (unavailable or timed out)") from exc
     if result.returncode:
@@ -116,6 +137,13 @@ def included(name):
     if not (name.startswith(INCLUDED_PREFIXES) or name in INCLUDED_FILES):
         return False
     return not PRIVATE_PARTS.intersection(PurePosixPath(name).parts)
+
+
+def installable(name):
+    """A path an install can own: a studio file or its .claude/skills/ copy. --update removes nothing else."""
+    if name.startswith(CLAUDE_SKILLS):
+        name = SKILLS + name[len(CLAUDE_SKILLS):]
+    return safe_name(name) and included(name)
 
 
 def read_source(source, commit):
@@ -163,7 +191,7 @@ def read_lock(target):
         raise InstallError(LOCK_NAME + " cannot be read; fix or remove it") from exc
     if (not isinstance(lock, dict) or lock.get("schema_version") != SCHEMA_VERSION
             or not isinstance(lock.get("files"), dict)
-            or not all(isinstance(name, str) and safe_name(name) for name in lock["files"])):
+            or not all(isinstance(name, str) and installable(name) for name in lock["files"])):
         raise InstallError(LOCK_NAME + " has an unknown format")
     return lock
 
@@ -224,7 +252,7 @@ def init_runtime(target, out):
         return
     try:
         result = subprocess.run([node, str(target / RUNTIME_ENTRY), "--init", "--workspace", str(target)],
-                                capture_output=True, text=True, timeout=60, check=False)
+                                capture_output=True, text=True, timeout=INIT_TIMEOUT_SECONDS, check=False)
     except subprocess.TimeoutExpired:
         out("The runtime setup timed out. Run it again: node " + RUNTIME_ENTRY + " --init")
         return

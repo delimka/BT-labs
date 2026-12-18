@@ -33,7 +33,7 @@ class InstallStudioTest(unittest.TestCase):
             ".agents/vendor/README.md": "vendor",
             ".agents/BEST_PRACTICES.md": "lessons\r\n",
             ".claude/agents/developer.md": "role",
-            "AGENTS.md": "studio rules",
+            "AGENTS.md": "STUDIO-OWN-AGENTS-FILE",
             "products/app/prd.md": "private plan",
             "docs/HANDOFF.md": "private handoff",
         })
@@ -67,7 +67,7 @@ class InstallStudioTest(unittest.TestCase):
             self.assertFalse((self.target / private).exists(), private)
         agents = self.read("AGENTS.md")
         self.assertIn("- `.agents/skills/testing/SKILL.md`: Use when testing.", agents)
-        self.assertNotIn("studio rules", agents)
+        self.assertNotIn("STUDIO-OWN-AGENTS-FILE", agents)
         self.assertTrue(self.read("CLAUDE.md").startswith("@AGENTS.md"))
         lock = json.loads(self.read("studio.lock.json"))
         self.assertEqual(len(lock["commit"]), 40)
@@ -107,6 +107,17 @@ class InstallStudioTest(unittest.TestCase):
         with self.assertRaisesRegex(studio.InstallError, "developer.md"):
             self.install()
         self.assertFalse((self.target / "studio.lock.json").exists())
+
+    def test_a_lock_naming_a_project_file_is_refused_and_the_file_kept(self):
+        self.install()
+        lock = json.loads(self.read("studio.lock.json"))
+        (self.target / "src").mkdir()
+        (self.target / "src/app.ts").write_text("code", encoding="utf-8")
+        lock["files"]["src/app.ts"] = studio.digest(b"code")
+        (self.target / "studio.lock.json").write_text(json.dumps(lock), encoding="utf-8")
+        with self.assertRaisesRegex(studio.InstallError, "unknown format"):
+            self.install(update=True)
+        self.assertEqual(self.read("src/app.ts"), "code")
 
     def test_the_studio_itself_is_not_a_target(self):
         with self.assertRaisesRegex(studio.InstallError, "not into the studio"):
